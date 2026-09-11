@@ -4,6 +4,9 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile
+    volumes:
+      - ../src:/usr/src/app/src
+      - ../public:/usr/src/app/public
     ports:
       - "3000:3000"
     environment:
