@@ -44,7 +44,7 @@
 | RF39 | O sistema deve permitir o upload e armazenamento de arquivos relacionados às funcionalidades da plataforma. | Usuário/Vendedor    |
 
 
-02 - Requiritos Não Funcionais:
+02 - Requisitos Não Funcionais:
 -------------------------------
 
 | ID    | Categoria        | Requisito                                                                                                                              |
