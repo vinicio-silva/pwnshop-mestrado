@@ -1,4 +1,4 @@
-﻿# 04 - Glossário e Dicionário Conceitual de Segurança de Software
+# 04 - Glossário e Dicionário Conceitual de Segurança de Software
 
 **Programa:** Pós-Graduação em Ciência da Computação / Informática — Mestrado  
 **Disciplina:** Tópicos Especiais em Segurança de Software  
@@ -236,7 +236,7 @@
 
 ### PCI-DSS (Payment Card Industry Data Security Standard)
 * **Definição:** Conjunto abrangente de padrões internacionais de segurança técnica e operacional estabelecido pelas principais bandeiras de cartão de pagamento (Visa, MasterCard, American Express, etc.) para todas as entidades que processam, transmitem ou armazenam dados de cartão de crédito.
-* **Decisão Arquitetural no PwnShop:** Para eliminar a carga regulatória severa de conformidade do nível PCI-DSS no servidor core, o PwnShop adota a estratégia de **Evitar** a custódia direta de dados de cartões, delegando a captura e liquidação de forma desacoplada ao gateway parceiro **VulnBank** através de tokenização.
+* **Decisão Arquitetural no PwnShop:** Como o parceiro externo padrão de testes (**VulnBank**) é uma aplicação deliberadamente vulnerável e insegura, o PwnShop adota a estratégia de **Evitar** o risco: descontinua e evita o uso e a integração operacional com esse gateway inseguro de terceiros. Isso elimina o risco de contaminação por vulnerabilidades externas na cadeia de suprimentos (*Supply Chain Risk*) e isenta o e-commerce dos requisitos de custódia de cartão de crédito, mantendo as transações estritamente em carteira digital interna pré-paga com controles transacionais próprios.
 
 ---
 
