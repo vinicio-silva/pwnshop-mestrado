@@ -1,4 +1,4 @@
-﻿# PwnShop — Segurança de Software (Mestrado)
+# PwnShop — Segurança de Software (Mestrado)
 
 > **Ambiente Acadêmico de Treinamento e Análise de Segurança de Software**  
 > **Programa:** Pós-Graduação em Ciência da Computação / Informática — Mestrado  
@@ -17,17 +17,17 @@
 
 ## 📌 Portal de Entregáveis da Disciplina
 
-Conforme as diretrizes do trabalho da disciplina (detalhadas em [docs/enunciado-trabalho.md](docs/enunciado-trabalho.md)), os artefatos e etapas do projeto estão organizados conforme a tabela abaixo:
+Conforme as diretrizes oficiais do trabalho da disciplina (detalhadas em [docs/enunciado-trabalho.md](docs/enunciado-trabalho.md)), os artefatos e etapas do projeto estão organizados conforme a tabela abaixo:
 
 | Etapa | Descrição | Status | Documento Principal / Link |
 | :---: | :--- | :---: | :--- |
 | **Etapa 1** | **Casos de Abuso e Modelagem de Ameaças com STRIDE** | Concluída | 📄 **[docs/etapa-1-ameacas-stride.md](docs/etapa-1-ameacas-stride.md)** |
-| **Etapa 2** | Análise Estática de Código (SAST) | Planejada | `docs/etapa-2-sast.md` *(em breve)* |
-| **Etapa 3** | Análise Dinâmica e Fuzzing (DAST / Fuzzing) | Planejada | `docs/etapa-3-dast-fuzzing.md` *(em breve)* |
-| **Etapa 4** | Análise de Composição de Software (SCA) | Planejada | `docs/etapa-4-sca.md` *(em breve)* |
-| **Etapa 5** | Correção de Vulnerabilidades e Hardening | Planejada | `docs/etapa-5-correcoes.md` *(em breve)* |
-| **Etapa 6** | Esteira DevSecOps (CI/CD com Gates de Segurança) | Planejada | `docs/etapa-6-devsecops.md` *(em breve)* |
-| **Etapa 7** | Relatório Final Consolidado e Apresentação | Planejada | `docs/etapa-7-relatorio-final.md` *(em breve)* |
+| **Etapa 2** | **Análise, Priorização e Tratamento de Riscos com o NIST CSF** | Concluída | 📄 **[docs/etapa-2-riscos-nist-csf.md](docs/etapa-2-riscos-nist-csf.md)** |
+| **Etapa 3** | Projeto de uma Arquitetura Segura | Planejada | `docs/etapa-3-arquitetura-segura.md` *(em breve)* |
+| **Etapa 4** | Código Seguro e Testes de Segurança | Planejada | `docs/etapa-4-codigo-e-testes.md` *(em breve)* |
+| **Etapa 5** | Verificação de Vulnerabilidades | Planejada | `docs/etapa-5-verificacao-vulnerabilidades.md` *(em breve)* |
+| **Etapa 6** | Monitoramento e Detecção de Intrusões | Planejada | `docs/etapa-6-monitoramento-deteccao.md` *(em breve)* |
+| **Etapa 7** | DevSecOps e Vídeo Final | Planejada | `docs/etapa-7-devsecops-e-video.md` *(em breve)* |
 
 ---
 
