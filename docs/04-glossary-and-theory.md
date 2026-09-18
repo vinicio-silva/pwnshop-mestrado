@@ -236,7 +236,9 @@
 
 ### PCI-DSS (Payment Card Industry Data Security Standard)
 * **Definição:** Conjunto abrangente de padrões internacionais de segurança técnica e operacional estabelecido pelas principais bandeiras de cartão de pagamento (Visa, MasterCard, American Express, etc.) para todas as entidades que processam, transmitem ou armazenam dados de cartão de crédito.
-* **Decisão Arquitetural no PwnShop:** Como o parceiro externo padrão de testes (**VulnBank**) é uma aplicação deliberadamente vulnerável e insegura, o PwnShop adota a estratégia de **Evitar** o risco: descontinua e evita o uso e a integração operacional com esse gateway inseguro de terceiros. Isso elimina o risco de contaminação por vulnerabilidades externas na cadeia de suprimentos (*Supply Chain Risk*) e isenta o e-commerce dos requisitos de custódia de cartão de crédito, mantendo as transações estritamente em carteira digital interna pré-paga com controles transacionais próprios.
+* **Decisão Arquitetural no PwnShop:** O PwnShop adota uma postura combinada:
+  1. **Evitar (*Avoid*):** Como o gateway de testes padrão (**VulnBank**) é uma aplicação deliberadamente vulnerável e insegura, o sistema descontinua e evita o uso e a integração operacional com ele, eliminando o risco de contaminação por vulnerabilidades externas na cadeia de suprimentos (*Supply Chain Risk*).
+  2. **Compartilhar (*Transfer/Share*):** Para a recarga de dinheiro na carteira digital interna, o marketplace adota a estratégia de delegar a captura e processamento de cartões e liquidação bancária a um gateway de mercado devidamente certificado **PCI-DSS Level 1** (e.g., Stripe, Pagar.me, Adyen). Dessa forma, o PwnShop compartilha/transfere a responsabilidade regulatória e a custódia de dados de pagamento para a instituição bancária especializada, recebendo apenas webhooks autenticados com HMAC para creditar a carteira local.
 
 ---
 
