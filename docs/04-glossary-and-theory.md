@@ -1,7 +1,8 @@
-# 04 - Glossário e Dicionário Conceitual de Segurança de Software
+﻿# 04 - Glossário e Dicionário Conceitual de Segurança de Software
 
-**Disciplina:** Tópicos Especiais em Segurança de Software (Mestrado)  
-**Objetivo:** Guia de referência teórica, metodológica, siglas e métodos de cálculo adotados no trabalho  
+**Programa:** Pós-Graduação em Ciência da Computação / Informática — Mestrado  
+**Disciplina:** Tópicos Especiais em Segurança de Software  
+**Objetivo:** Guia de referência teórica, metodológica, siglas, conceitos arquiteturais e métodos de cálculo adotados no trabalho prático sobre a plataforma **PwnShop**.
 
 ---
 
@@ -43,88 +44,217 @@
 
 ---
 
-## 2. Métodos de Cálculo e Avaliação Quantitativa de Risco
+## 2. Gestão de Riscos e Frameworks de Governança
+
+### NIST CSF 2.0 (Cybersecurity Framework 2.0)
+* **Definição:** Framework de referência internacional publicado pelo *National Institute of Standards and Technology* (EUA) para gerenciar e reduzir riscos de segurança cibernética em organizações.
+* **As 6 Funções Essenciais (CSF 2.0 Core):**
+  1. **Govern (GV - Governar):** Estabelece a estratégia, políticas, liderança, priorização de investimentos e governança de conformidade legal/regulatória.
+  2. **Identify (ID - Identificar):** Compreende o contexto operacional, catalogando ativos físicos/lógicos, fluxos de dados, vulnerabilidades de software e dependências da cadeia de suprimentos.
+  3. **Protect (PR - Proteger):** Desenvolve e implementa salvaguardas defensivas para conter impactos (autenticação multifator, criptografia, sanitização de entradas, controle de privilégios).
+  4. **Detect (DE - Detectar):** Constrói capacidades de monitoramento contínuo para descobrir anomalias, violações de integridade e invasões ativas.
+  5. **Respond (RS - Responder):** Define ações coordenadas para conter, isolar, mitigar e comunicar incidentes de segurança confirmados.
+  6. **Recover (RC - Recuperar):** Restaura as operações normais do negócio, reconstitui dados a partir de backups e implementa melhorias contínuas pós-incidente.
+
+---
+
+### Risco Inerente vs. Risco Residual
+* **Risco Inerente (Inherent Risk):** O nível de risco identificado no estado bruto do sistema, antes da aplicação de quaisquer controles, salvaguardas ou contramedidas mitigatórias. No PwnShop, falhas como SSTI e SQL Injection apresentam risco inerente **Crítico (16)**.
+* **Risco Residual (Residual Risk):** O nível de risco remanescente após o desenho e implementação efetiva dos controles de segurança. Nenhum sistema atinge risco zero; o residual deve ser suficientemente baixo para ser tolerado dentro do apetite a risco da organização.
+* **Condição de Aceitação:** A aceitação formal do risco residual requer aprovação documentada pela governança, monitoramento contínuo e comprovação empírica por meio de testes.
+
+---
+
+### Estratégias de Tratamento de Risco (ISO 27005 / NIST)
+* **Reduzir (Mitigate):** Implementar controles técnicos ou operacionais para diminuir a probabilidade de ocorrência ou o impacto do evento (e.g., usar Prepared Statements para mitigar SQLi).
+* **Evitar (Avoid):** Eliminar completamente a atividade, funcionalidade ou condição que dá origem ao risco (e.g., não custodiar dados de cartão de crédito no servidor do e-commerce).
+* **Compartilhar / Transferir (Transfer/Share):** Atribuir parte da operação, da responsabilidade financeira ou das consequências a terceiros especializados (e.g., terceirizar a liquidação bancária para gateways certificados PCI-DSS ou contratar apólices de seguro cibernético).
+* **Aceitar (Accept):** Reconhecer conscientemente a existência do risco residual quando seu tratamento for inviável financeiramente ou desproporcional ao valor do ativo, mantendo monitoramento e plano de contingência.
+
+---
 
 ### DREAD (Modelo Quantitativo de Risco)
-* **Definição:** Modelo desenvolvido pela Microsoft para priorização e ranqueamento quantitativo de ameaças identificadas na modelagem STRIDE.
+* **Definição:** Modelo quantitativo desenvolvido pela Microsoft para priorização e ranqueamento de ameaças STRIDE.
 * **Dimensões Avaliadas (Notas de 1 a 10 para cada dimensão):**
-  1. **D - Damage Potential (Potencial de Dano):** Qual a severidade do dano caso a vulnerabilidade seja explorada? (1 = Dano insignificante; 10 = Comprometimento total da infraestrutura ou falência de dados).
-  2. **R - Reproducibility (Reprodutibilidade):** Quão confiável e consistente é a execução do exploit? (1 = Raro, depende de condições quase impossíveis; 10 = Funciona sempre em 100% das requisições).
-  3. **E - Exploitability (Facilidade de Exploração):** Qual o esforço e qualificação técnica requerida do atacante? (1 = Exige ferramentas avançadas, semanas de engenharia reversa; 10 = Basta um navegador web ou comando curl simples).
-  4. **A - Affected Users (Usuários Afetados):** Quantos usuários ou componentes sofrem o impacto? (1 = Usuário individual isolado; 10 = Todos os usuários, administradores e dados da aplicação).
-  5. **D - Discoverability (Facilidade de Descoberta):** Quão fácil é para um atacante encontrar essa falha? (1 = Código obscuro, sem pistas externas; 10 = Parâmetro explícito na URL ou endpoint de debug público).
+  1. **D - Damage Potential (Potencial de Dano):** Severidade do estrago caso o exploit tenha sucesso.
+  2. **R - Reproducibility (Reprodutibilidade):** Consistência com que o exploit funciona.
+  3. **E - Exploitability (Facilidade de Exploração):** Esforço e conhecimento técnico exigidos do atacante.
+  4. **A - Affected Users (Usuários Afetados):** Proporção de clientes e administradores atingidos.
+  5. **D - Discoverability (Facilidade de Descoberta):** Visibilidade e facilidade de encontrar a falha.
 * **Fórmula de Cálculo:**
   $$\text{DREAD Score} = \frac{D + R + E + A + D}{5}$$
-* **Faixas de Classificação:**
-  * **Crítico:** $9.0 \le \text{Score} \le 10.0$
-  * **Alto:** $7.0 \le \text{Score} \le 8.9$
-  * **Médio:** $4.0 \le \text{Score} \le 6.9$
-  * **Baixo:** $\text{Score} < 4.0$
+
+---
+
+### CVSS (Common Vulnerability Scoring System)
+* **Definição:** Padrão aberto da indústria gerenciado pelo FIRST (*Forum of Incident Response and Security Teams*) para mensurar numericamente a severidade de vulnerabilidades de software em uma escala padronizada de 0.0 a 10.0.
+* **Métricas Principais:**
+  * **Base Metrics:** Características intrínsecas da falha (Vetor de Ataque, Complexidade, Privilégios Exigidos, Interação do Usuário, Escopo e Impactos na Tríade CIA).
+  * **Temporal Metrics:** Disponibilidade de exploits públicos e maturidade do patch de correção.
+  * **Environmental Metrics:** Contexto específico da infraestrutura organizacional onde o software está implantado.
 
 ---
 
 ### Tríade CIA / AIC
 * **C - Confidentiality (Confidencialidade):** Garantia de que a informação é acessível exclusivamente por entidades autorizadas.
-* **I - Integrity (Integridade):** Garantia de que a informação e os sistemas são mantidos exatos, completos e protegidos contra alterações espúrias.
-* **A - Availability (Disponibilidade):** Garantia de que sistemas e dados estão operacionais e acessíveis quando demandados por usuários legítimos.
+* **I - Integrity (Integridade):** Garantia de que sistemas e dados são mantidos exatos, completos e protegidos contra modificações não autorizadas.
+* **A - Availability (Disponibilidade):** Garantia de que serviços e dados permanecem acessíveis e funcionais quando demandados por usuários legítimos.
 
 ---
 
-## 3. Vulnerabilidades, Ataques e Siglas Técnicas
-
-### RCE (Remote Code Execution / Execução Remota de Código)
-* **Definição:** É a classe mais severa de vulnerabilidade web. Ocorre quando uma falha no software permite que um atacante remoto injete e execute instruções arbitrárias no interpretador da linguagem (e.g., Node.js) ou diretamente no shell do sistema operacional hospedeiro (e.g., bash/sh).
-* **Exemplo no PwnShop:** Execução de `child_process.execSync('id')` através do template do vendedor.
+## 3. Vulnerabilidades, Vetores de Ataque e Siglas Técnicas
 
 ### SSTI (Server-Side Template Injection / Injeção de Template no Servidor)
-* **Definição:** Ocorre quando uma aplicação web concatena entradas fornecidas pelo usuário diretamente na definição de um template que será compilado pelo motor de templates no servidor (e.g., EJS, Pug, Jinja2, Twig), em vez de passar os dados como variáveis de contexto.
-* **Impacto:** Quase invariavelmente leva a **RCE**, pois a maioria das engines de template possui recursos avançados de execução de código na linguagem nativa.
-
-### IDOR (Insecure Direct Object Reference / Referência Insegura Direta a Objetos)
-* **Definição:** Subtipo de quebra de controle de acesso (BOLA - *Broken Object Level Authorization*). Ocorre quando a aplicação usa um identificador fornecido diretamente pelo cliente (e.g., `id=45` na URL ou corpo da requisição) para acessar um registro no banco sem verificar se o usuário da sessão corrente tem permissão de posse (*ownership*) sobre aquele objeto.
-* **Exemplo no PwnShop:** `/track/1` revelando dados do pedido de outro comprador bastando alterar o número.
-
-### SQLi (SQL Injection / Injeção SQL)
-* **Definição:** Ocorre quando dados não confiáveis são concatenados ou interpolados diretamente em comandos SQL sem o devido escape ou uso de consultas preparadas (*Prepared Statements*), alterando a estrutura semântica original da query executada pelo banco de dados.
-* **Subtipos no Projeto:**
-  * **In-Band / Union-Based SQLi:** O atacante usa o operador `UNION SELECT` para anexar resultados de outras tabelas (e.g., `users`) diretamente na resposta visível da tela.
-  * **Authentication Bypass SQLi:** Injeção de comentários (`-- ` ou `/*`) para anular a checagem de senha no comando `SELECT * FROM users WHERE username='...'`.
-  * **Second-Order SQLi:** A entrada maliciosa é salva no banco em uma transação e executada perigosamente em uma consulta posterior (e.g., busca em logs).
-
-### XSS (Cross-Site Scripting)
-* **Definição:** Injeção de scripts maliciosos (geralmente JavaScript) que são executados no navegador de outros usuários da aplicação.
-* **Subtipos:**
-  * **Stored XSS (Persistente):** O payload é gravado no banco ou disco (e.g., comentário de produto, arquivo SVG de avatar) e executado sempre que qualquer cliente carrega aquela página.
-  * **DOM-based XSS:** A falha ocorre inteiramente no frontend, quando código JavaScript lê uma fonte não confiável (e.g., resposta de chatbot via `innerHTML`) e injeta no DOM sem sanitização.
-
-### CSRF (Cross-Site Request Forgery / Falsificação de Requisição em Sites Cruzados)
-* **Definição:** Ataque que força o navegador de uma vítima autenticada a submeter requisições HTTP não intencionais contra uma aplicação vulnerável na qual ela possui sessão ativa, aproveitando-se do envio automático de cookies pelo browser.
-* **Exemplo no PwnShop:** Submissão oculta de formulário para `/delete-account` sem validação de tokens anti-CSRF.
-
-### SSRF (Server-Side Request Forgery / Falsificação de Requisição no Lado do Servidor)
-* **Definição:** Ocorre quando o servidor é induzido a realizar uma conexão de rede originada de dentro de sua própria infraestrutura para uma URL fornecida pelo cliente.
-* **Impacto:** Permite alcançar redes locais privadas (intranet, loopback `127.0.0.1`), contornar firewalls e acessar serviços de metadados de provedores cloud (`169.254.169.254`).
-
-### Mass Assignment (Atribuição em Massa)
-* **Definição:** Ocorre quando o framework ou aplicação pega um objeto inteiro enviado pelo cliente HTTP e o vincula diretamente ao modelo de dados ou à query de inserção no banco de dados sem aplicar uma lista branca (*allowlist*) de propriedades modificáveis.
-* **Exemplo no PwnShop:** Passar `role=admin` no cadastro de usuário.
-
-### HPP (HTTP Parameter Pollution / Poluição de Parâmetros HTTP)
-* **Definição:** Ocorre quando múltiplos parâmetros com o mesmo nome são passados em uma única requisição (e.g., `?cat=Tech&cat=Clothes`). Frameworks interpretam isso de formas distintas (o Express converte para um Array `['Tech', 'Clothes']`), o que pode quebrar premissas de validação que esperavam strings únicas.
-
-### Prototype Pollution (Poluição de Protótipo)
-* **Definição:** Vulnerabilidade específica de JavaScript/Node.js onde operações inseguras de fusão recursiva de objetos (e.g., funções `_.merge()` ou `cloneDeep()` em versões antigas como Lodash 4.17.4) permitem injetar propriedades diretamente em `Object.prototype`. Como todos os objetos em JavaScript herdam desse protótipo, a alteração afeta a aplicação globalmente, podendo causar DoS ou RCE.
-
-### CSV Injection / Formula Injection
-* **Definição:** Inserção de fórmulas maliciosas em campos de texto (`=cmd|...`, `@SUM...`) que, ao serem exportados para relatórios CSV e abertos em softwares como Excel ou Calc, são interpretadas e executadas no computador da vítima.
+* **Definição:** Ocorre quando uma aplicação web concatena entradas não confiáveis fornecidas por usuários diretamente na string do template antes da compilação pelo motor de renderização (e.g., EJS, Pug, Handlebars, Jinja2, Twig), em vez de passar os dados isolados como variáveis de contexto.
+* **Mecanismo no PwnShop:** No módulo de customização de vitrine de vendedores, a plataforma renderiza templates fornecidos pelo usuário via `ejs.render(userTemplate, context)`.
+* **Vetor de Exploração:** Em motores JavaScript/Node.js, a injeção permite invocar funções do runtime nativo, alcançando a quebra do sandbox e execução de comandos de sistema:
+  ```ejs
+  <%= process.mainModule.require('child_process').execSync('whoami').toString() %>
+  ```
+* **Impacto:** Conduz quase invariavelmente a **RCE (Remote Code Execution)** total no servidor.
 
 ---
 
-## 4. Segurança em Inteligência Artificial (OWASP LLM Top 10)
+### RCE (Remote Code Execution / Execução Remota de Código)
+* **Definição:** É a classe mais severa de vulnerabilidade em aplicações web. Ocorre quando uma falha no software permite que um atacante remoto injete e execute instruções arbitrárias no interpretador da linguagem hospedeira (Node.js, Python, PHP) ou no shell do sistema operacional (bash, sh, PowerShell).
+* **Consequências:** Controle completo do servidor web, roubo de variáveis de ambiente, instalação de backdoors, extração da base de dados e pivoting para a rede interna.
+
+---
+
+### Race Condition / TOCTOU (Time-of-Check to Time-of-Use)
+* **Definição:** Falha de concorrência onde a aplicação verifica uma condição (ex: checar se o usuário possui saldo suficiente na carteira) e, antes de executar a ação subsequente (debitar o valor e despachar o pedido), outra requisição concorrente é processada no intervalo de tempo milimétrico entre a verificação e o uso.
+* **Impacto no PwnShop:** Permite multiplicação indevida de saldo (*infinite money glitch*) ou compras simultâneas debitando o mesmo saldo duas vezes, provocando fraude financeira e déficit patrimonial.
+* **Salvaguarda Técnica:** Transações de banco de dados ACID com bloqueio pessimista (`SELECT ... FOR UPDATE`), serialização de transações ou mecanismos atômicos via Redis.
+
+---
+
+### SQLi (SQL Injection / Injeção SQL)
+* **Definição:** Ocorre quando dados fornecidos pelo usuário são concatenados diretamente em comandos SQL sem uso de consultas preparadas (*Prepared Statements*), alterando a sintaxe e a lógica da instrução enviada ao SGBD.
+* **Subtipos no Projeto:**
+  * **In-Band / Union-Based SQLi:** O atacante utiliza o operador `UNION SELECT` para anexar registros de tabelas sensíveis (e.g., `users`, `invoices`) diretamente na resposta visível na interface.
+  * **Authentication Bypass SQLi:** Injeção de operadores booleanos ou caracteres de comentário (`admin' -- `) para burlar a validação de senhas no login.
+  * **Second-Order SQLi:** A entrada maliciosa é gravada de forma persistente no banco e executada de maneira vulnerável em consultas SQL posteriores.
+
+---
+
+### IDOR (Insecure Direct Object Reference / Referência Insegura Direta a Objetos)
+* **Definição:** Subtipo de falha de controle de acesso (BOLA - *Broken Object Level Authorization*). Ocorre quando a aplicação utiliza identificadores diretos fornecidos pelo cliente (e.g., `/invoice/:id`, `/track?orderId=1024`) para carregar recursos sem validar se o usuário autenticado da sessão possui permissão de posse (*ownership*) sobre aquele registro.
+* **Exemplo no PwnShop:** Acesso sequencial a faturas de outros clientes (`/invoice/1`, `/invoice/2`), expondo dados de endereço, nome e produtos comprados.
+* **Mitigação:** Validação estrita de autorização no backend vinculando o ID do recurso à identidade da sessão (`req.session.userId`), associada ao uso de identificadores não enumeráveis (UUIDv4).
+
+---
+
+### XSS (Cross-Site Scripting)
+* **Definição:** Injeção de scripts maliciosos (geralmente JavaScript) que são executados no navegador de outros clientes que acessam a aplicação.
+* **Subtipos:**
+  * **Stored XSS (Persistente):** O payload é gravado no banco de dados ou no disco (e.g., campo de avaliação/review de produto) e executado toda vez que qualquer usuário visualiza aquela tela.
+  * **Reflected XSS (Refletido):** O payload é enviado na requisição (URL/parâmetros) e refletido imediatamente no corpo da resposta HTTP.
+  * **DOM-based XSS:** A execução ocorre inteiramente no frontend, quando scripts da página manipulam dados não sanitizados (e.g., respostas de API inseridas via `element.innerHTML`).
+
+---
+
+### SSRF (Server-Side Request Forgery / Falsificação de Requisição no Lado do Servidor)
+* **Definição:** Ocorre quando o servidor web é induzido a disparar conexões de rede de saída para destinos arbitrários definidos pelo cliente.
+* **Impacto:** Permite a atacantes varrer portas da rede interna privada (RFC 1918), acessar o endpoint de loopback (`127.0.0.1`) ou coletar credenciais de instâncias em nuvem via API de metadados (`http://169.254.169.254/latest/meta-data/`).
+
+---
+
+### ReDoS (Regular Expression Denial of Service)
+* **Definição:** Negação de serviço decorrente do processamento de expressões regulares que possuem quantificadores aninhados ambíguos (e.g., `(a+)+$`). Quando submetidas a cadeias maliciosas (*evil strings*), os motores de regex baseados em NFA entram em *backtracking catastrófico* de complexidade exponencial $O(2^n)$.
+* **Impacto no Node.js:** Como o Node.js possui uma arquitetura de thread única baseada no **Event Loop**, a thread de execução fica 100% ocupada calculando a regex, paralisando o atendimento a todas as outras conexões da loja.
+
+---
+
+### Node.js Event Loop Block
+* **Definição:** Condição crítica na qual uma operação síncrona intensiva em CPU (como parsing de JSONs gigantescos, execução de regex catastrófica ou chamadas com `Sync` na biblioteca padrão) retém a thread principal do Node.js.
+* **Consequência:** Nenhuma outra requisição HTTP, callback de banco de dados ou evento de temporizador pode ser processado enquanto a operação síncrona não terminar, degradando a disponibilidade global.
+
+---
+
+### Prototype Pollution (Poluição de Protótipo)
+* **Definição:** Vulnerabilidade exclusiva de linguagens baseadas em protótipos como JavaScript. Ocorre quando funções recursivas de fusão profunda (*deep merge*) ou clonagem copiam propriedades especiais (`__proto__`, `constructor`, `prototype`) de objetos controlados pelo usuário sem a devida sanitização.
+* **Consequência:** Modifica as propriedades de `Object.prototype`, fazendo com que todos os objetos subsequentes instanciados na aplicação herdem os valores injetados, podendo burlar validações de permissões ou causar exceções fatais.
+
+---
+
+### Mass Assignment (Atribuição em Massa)
+* **Definição:** Falha na qual objetos enviados pelo cliente em requisições POST/PUT são mapeados diretamente para estruturas de banco de dados sem uma camada de filtragem de propriedades autorizadas.
+* **Exemplo no PwnShop:** Um usuário comum envia `{"role": "admin"}` no corpo da requisição de atualização de perfil `/profile`, promovendo-se a administrador do sistema.
+* **Mitigação:** Uso obrigatório de **DTOs (Data Transfer Objects)** e listas brancas (*allowlists*) de propriedades.
+
+---
+
+### Path Traversal / Directory Traversal
+* **Definição:** Vulnerabilidade em manipulação de sistemas de arquivos onde sequências de navegação relativa (`../` ou `..\\`) em nomes de arquivos fornecidos pelo usuário não são tratadas pelo backend.
+* **Impacto:** Permite ler arquivos sensíveis fora do diretório de uploads (como o `/etc/passwd` ou o arquivo `.env`) ou salvar arquivos executáveis em locais arbitrários do disco.
+
+---
+
+### Magic Bytes / Numbers (MIME Sniffing Defensivo)
+* **Definição:** Sequência estrita de bytes nos primeiros blocos de um arquivo que define de maneira fidedigna seu formato real de dados (e.g., `0xFF 0xD8 0xFF` para JPEG; `0x89 0x50 0x4E 0x47` para PNG; `0x25 0x50 0x44 0x46` para PDF).
+* **Importância:** Validar apenas a extensão declarada no nome (`.jpg`) ou o cabeçalho HTTP `Content-Type` é insuficiente, pois ambos são forjáveis pelo cliente. A inspeção dos *Magic Bytes* impede o envio de scripts executáveis camuflados como fotos.
+
+---
+
+### RBAC (Role-Based Access Control / Controle de Acesso Baseado em Papéis)
+* **Definição:** Abordagem arquitetural de controle de autorização onde os privilégios de acesso ao sistema são vinculados a funções corporativas bem delimitadas (no PwnShop: `guest`, `buyer`, `seller`, `admin`), em vez de serem atribuídos diretamente aos usuários individuais.
+* **Princípio:** Aplicação do Princípio do Menor Privilégio (*Principle of Least Privilege*), garantindo que um usuário acesse apenas os recursos indispensáveis para suas atribuições.
+
+---
+
+### DTO (Data Transfer Object)
+* **Definição:** Padrão de projeto de software que encapsula dados e controla rigorosamente os atributos que trafegam entre subsistemas da aplicação (e.g., da requisição HTTP para o serviço de banco de dados).
+* **Função Defensiva:** Funciona como barreira explícita contra *Mass Assignment*, garantindo que apenas campos explicitamente mapeados sejam aceitos e processados.
+
+---
+
+### Soft Delete (Exclusão Lógica)
+* **Definição:** Prática de persistência de dados onde registros "deletados" não são removidos fisicamente do banco com o comando `DELETE`. Em vez disso, a tupla recebe um carimbo de data/hora em uma coluna como `deleted_at` e tem seu status alterado para inativo.
+* **Importância de Segurança:** Preserva a rastreabilidade histórica, assegura o não-repúdio de transações financeiras e viabiliza a recuperação de dados diante de exclusões fraudulentas ou acidentais.
+
+---
+
+### OTP (One-Time Password) & 2FA/MFA
+* **Definição:** Mecanismo de autenticação de dois fatores no qual uma senha descartável de vida útil curta (segundos a poucos minutos) é gerada e encaminhada por canal secundário (e-mail, SMS, app autenticador).
+* **Requisitos de Robustez:** Mínimo de 6 dígitos numéricos gerados por fontes de entropia criptograficamente seguras (`crypto.randomInt`), com limitação de taxa (máximo de 3 a 5 tentativas) e bloqueio temporário (*lockout*) para inviabilizar ataques de força bruta.
+
+---
+
+### CSP (Content Security Policy)
+* **Definição:** Cabeçalho HTTP defensivo (`Content-Security-Policy`) configurado pelo servidor web que instrui o navegador a carregar scripts, folhas de estilo e recursos exclusivamente de fontes confiáveis declaradas em lista branca, bloqueando scripts embutidos (*inline*) não autorizados e mitigatedores de **XSS**.
+
+---
+
+## 4. Legislação, Normas e Conformidade
+
+### LGPD (Lei Geral de Proteção de Dados - Lei Federal nº 13.709/2018)
+* **Definição:** Legislação brasileira que disciplina o tratamento de dados pessoais de indivíduos por pessoas físicas e jurídicas de direito público ou privado.
+* **Conexão com o PwnShop:** A aplicação coleta Dados Pessoais Identificáveis (**PII** - *Personally Identifiable Information*), tais como nomes, CPFs/documentos, telefones, endereços de entrega e históricos de compra.
+* **Implicações de Segurança:** Falhas como IDOR em `/invoice/:id` ou SQL Injection que exponham dados de clientes configuram incidentes de segurança passíveis de notificação compulsória à ANPD (*Autoridade Nacional de Proteção de Dados*) e aplicação de sanções administrativas e financeiras graves.
+
+---
+
+### PCI-DSS (Payment Card Industry Data Security Standard)
+* **Definição:** Conjunto abrangente de padrões internacionais de segurança técnica e operacional estabelecido pelas principais bandeiras de cartão de pagamento (Visa, MasterCard, American Express, etc.) para todas as entidades que processam, transmitem ou armazenam dados de cartão de crédito.
+* **Decisão Arquitetural no PwnShop:** Para eliminar a carga regulatória severa de conformidade do nível PCI-DSS no servidor core, o PwnShop adota a estratégia de **Evitar** a custódia direta de dados de cartões, delegando a captura e liquidação de forma desacoplada ao gateway parceiro **VulnBank** através de tokenização.
+
+---
+
+## 5. Segurança em Inteligência Artificial (OWASP LLM Top 10)
 
 ### Prompt Injection (Direto e Indireto)
-* **Direto (Jailbreak / System Prompt Extraction):** O usuário envia instruções na conversa visando sobrepor o alinhamento e regras do sistema para extrair instruções restritas.
-* **Indireto:** O modelo de IA consome dados de fontes externas (e.g., banco de dados contendo descrição de produto cadastrada por terceiros) que contêm instruções adversárias camufladas, sequestrando o comportamento da resposta para outros usuários.
+* **Direto (Jailbreak / System Prompt Extraction):** O usuário envia comandos na interface de chat estruturados para forçar o LLM a ignorar seu *System Prompt* e diretrizes de segurança originais, instruindo o assistente a adotar comportamentos maliciosos ou vazar dados internos da loja.
+* **Indireto:** O modelo de linguagem consome dados de fontes externas de dados (e.g., descrições de produtos cadastradas por terceiros ou conteúdos de páginas web) que contêm instruções adversárias ocultas que sequestram a linha de raciocínio da IA quando ela processa esses dados para outros usuários.
+
+---
 
 ### Insecure Output Handling (Manipulação Insegura de Saídas)
-* **Definição:** Falha ao confiar cegamente no texto gerado por um modelo de linguagem, inserindo-o diretamente no navegador via `innerHTML` ou em comandos de sistema sem a sanitização requerida para dados não confiáveis.
+* **Definição:** Falha na qual a aplicação confia cegamente no texto ou código gerado por um modelo de inteligência artificial generativa, renderizando o retorno diretamente no navegador dos clientes via `innerHTML` sem escape ou utilizando-o na construção de comandos de sistema ou queries de banco de dados.
+* **Impacto:** Conduz a vulnerabilidades como **XSS**, **SSRF** ou até **RCE**, transferindo a entrada maliciosa processada pelo LLM para camadas sensíveis da aplicação.
+
+---
+
+### LLM Denial of Service (LLM DoS / Esgotamento de Recursos)
+* **Definição:** Ataque de negação de serviço focado em esgotar a cota de processamento, limites de requisições por minuto (RPM) ou saldo financeiro de tokens de APIs de modelos fundacionais em nuvem (e.g., Groq Cloud API, OpenAI).
+* **Impacto:** Provoca custos financeiros inesperados e indisponibilidade do assistente inteligente para clientes legítimos através do disparo em massa de prompts longos e complexos.
+
