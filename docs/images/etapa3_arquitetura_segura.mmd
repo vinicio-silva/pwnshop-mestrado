@@ -1,0 +1,49 @@
+flowchart TB
+  classDef entity fill:#e0e7ff,stroke:#4338ca,stroke-width:1.5px
+  classDef process fill:#f3e8ff,stroke:#7e22ce,stroke-width:1.5px
+  classDef control fill:#fef3c7,stroke:#b45309,stroke-width:1.5px
+  classDef datastore fill:#ecfdf5,stroke:#047857,stroke-width:1.5px
+  classDef external fill:#fce7f3,stroke:#be185d,stroke-width:1.5px
+
+  subgraph Users["Usuarios"]
+    Buyer["Comprador"]:::entity
+    Seller["Vendedor"]:::entity
+    Admin["Administrador"]:::entity
+  end
+
+  subgraph App["Aplicacao PwnShop - Express / EJS"]
+    UI["Interface Web EJS"]:::process
+    Auth["Servico de Autenticacao\nSessao + OTP"]:::process
+    Authz["Regras de Autorizacao\nMiddleware RBAC /admin"]:::control
+    Vitrine["Vitrines do Vendedor\nSomente CSS / JSON Schema\nSem ejs.render dinamico"]:::control
+    DAL["Camada de Acesso a Dados\nPrepared Statements mysql2"]:::control
+    Upload["Storage de Uploads\nMagic bytes + basename\nDiretorio sem execucao"]:::control
+    Audit["Logs e Monitoramento\nAudit Log append-only"]:::datastore
+  end
+
+  DB[("Banco MySQL")]:::datastore
+  FS[("Arquivos / Volume\nuploads noexec")]:::datastore
+
+  subgraph Ext["Servicos Externos"]
+    Groq["Groq LLM\nGuardrails + rate limit"]:::external
+    Pay["Gateway PCI-DSS\nWebhooks HMAC\nVulnBank descontinuado"]:::external
+  end
+
+  Buyer --> UI
+  Seller --> UI
+  Admin --> UI
+
+  UI --> Auth
+  UI --> Authz
+  Authz --> Vitrine
+  Authz --> DAL
+  Authz --> Upload
+  Auth --> DAL
+  DAL --> DB
+  Upload --> FS
+  Auth --> Audit
+  Authz --> Audit
+  DAL --> Audit
+  Upload --> Audit
+  UI --> Groq
+  UI --> Pay
