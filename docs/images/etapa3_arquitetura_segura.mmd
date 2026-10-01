@@ -11,13 +11,13 @@ flowchart TB
     Admin["Administrador"]:::entity
   end
 
-  subgraph App["Aplicacao PwnShop - Express / EJS"]
+  subgraph App["Aplicacao PwnShop - Express / EJS (Node.js)"]
     UI["Interface Web EJS"]:::process
-    Auth["Servico de Autenticacao\nSessao + OTP"]:::process
-    Authz["Regras de Autorizacao\nMiddleware RBAC /admin"]:::control
-    Vitrine["Vitrines do Vendedor\nSomente CSS / JSON Schema\nSem ejs.render dinamico"]:::control
-    DAL["Camada de Acesso a Dados\nPrepared Statements mysql2"]:::control
-    Upload["Storage de Uploads\nMagic bytes + basename\nDiretorio sem execucao"]:::control
+    Auth["Servico de Autenticacao\nOTP 6 digitos + Rate Limit (RS04)\nSessao Segura 256-bit (RS05)"]:::control
+    Authz["Regras de Autorizacao\nMiddleware RBAC Centralizado\nDeny-by-default /admin (RS06)"]:::control
+    Vitrine["Vitrines do Vendedor\nSomente CSS / JSON Schema\nSem ejs.render dinamico (RS01)"]:::control
+    DAL["Camada de Acesso a Dados\nPrepared Statements mysql2 (RS02)"]:::control
+    Upload["Storage de Uploads\nMagic bytes + basename\nDiretorio noexec (RS03)"]:::control
     Audit["Logs e Monitoramento\nAudit Log append-only"]:::datastore
   end
 
