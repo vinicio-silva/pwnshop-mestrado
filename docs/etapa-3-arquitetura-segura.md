@@ -239,14 +239,6 @@ O grupo consolidou **nove decisões arquiteturais estruturantes**, distribuídas
 * **Componente Afetado:** serviço de faturas e camada de autorização.
 * **Resultado Esperado:** a manipulação do identificador da fatura deverá resultar em acesso negado quando o recurso não pertencer ao usuário solicitante.
 
-### Rastreabilidade das contribuições do Alessandro
-
-| Risco | Requisito | Vulnerabilidade catalogada | Decisão |
-| :--- | :--- | :--- | :--- |
-| **R05** | **RS07** | **CWE-362** — Race Condition | **D07** — Operações da carteira com controle de concorrência e idempotência |
-| **R08** | **RS08** | **CWE-778** — Insufficient Logging | **D08** — Auditoria centralizada e íntegra |
-| **R11** | **RS09** | **CWE-639** — Authorization Bypass Through User-Controlled Key | **D09** — Autorização server-side de faturas |
-
 ---
 
 ## Encaminhamento para a Etapa 4
