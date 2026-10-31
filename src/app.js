@@ -530,20 +530,37 @@ app.get('/category/:category', (req, res) => {
 });
 
 app.get('/order/:id', (req, res) => {
+
     if (!req.session.user) return res.redirect('/login');
+
     const orderId = req.params.id;
+    const userId = req.session.user.id;
+
     db.query(
-        'SELECT o.*, u.inbox_token FROM orders o LEFT JOIN users u ON o.user_id = u.id WHERE o.id = ?',
-        [orderId],
+        `SELECT o.*, u.inbox_token FROM orders o
+         LEFT JOIN users u ON o.user_id = u.id
+         WHERE o.id = ? AND o.user_id = ?`,
+        [orderId, userId],
         (err, orders) => {
             if (err) return res.send('Database error');
-            if (!orders.length) return res.send('Order not found');
+
+            // Pedido inexistente ou pertencente a outro usuário
+            if (!orders.length) 
+                return res.status(403).render('403', { user: req.session.user });
+
             db.query(
-                'SELECT oi.*, p.name FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = ?',
+                `SELECT oi.*, p.name FROM order_items oi
+                 JOIN products p ON oi.product_id = p.id
+                 WHERE oi.order_id = ?`,
                 [orderId],
                 (err, items) => {
                     if (err) return res.send('Database error');
-                    res.render('order-details', { user: req.session.user, order: orders[0], items });
+
+                    res.render('order-details', {
+                        user: req.session.user,
+                        order: orders[0],
+                        items
+                    });
                 }
             );
         }

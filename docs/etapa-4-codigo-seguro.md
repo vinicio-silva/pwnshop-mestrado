@@ -62,3 +62,8 @@ Usuário consegue acessar o pedido do outro usuário:
 
 Além disso, podemos notar através dos logs da aba Rede que a aplicação retorna código http 200, indicando sucesso na operação.
 ![alt text](images/tests/RS09/image-5.png)
+
+## Fase 2 — Implementação
+
+Atualmente a rota que recebe a requisição para acessar o os pedidos /order/:id verifica apenas se o usuário está autenticado, mas não valida se o usuário realmente possui permissão para acessar o pedido. vamos aplicação uma correção para que seja recuperado também o id do usuário da requisição e ele seja utilizado para verificar se a requisição vem do usuário que é dono do pedido.
+
