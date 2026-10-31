@@ -36,11 +36,21 @@ db.getConnection((err, conn) => {
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
 
+// RS05: Chave de alta entropia (256 bits) e hardening de cookies de sessao
+const SESSION_SECRET = process.env.SESSION_SECRET || (process.env.NODE_ENV === 'production'
+    ? (() => { throw new Error('FATAL: A variavel de ambiente SESSION_SECRET e obrigatoria em producao.'); })()
+    : crypto.randomBytes(32).toString('hex'));
+
 app.use(session({
-    secret: 'weak-secret-123',
+    secret: SESSION_SECRET,
     resave: false,
-    saveUninitialized: true,
-    cookie: { secure: false }
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        sameSite: 'strict',
+        secure: process.env.NODE_ENV === 'production',
+        maxAge: 24 * 60 * 60 * 1000 // 24 horas
+    }
 }));
 
 const storage = multer.diskStorage({
@@ -80,8 +90,9 @@ app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
 app.use(express.static(path.join(__dirname, '../public')));
 
+// RS04: Gerador de OTP criptograficamente seguro (CSPRNG) com 6 digitos
 function generateResetToken() {
-    return Math.floor(100000 + Math.random() * 900000).toString();
+    return crypto.randomInt(100000, 1000000).toString();
 }
 
 function sendMail(userId, toEmail, subject, body) {
@@ -713,7 +724,7 @@ app.post('/login', loginLimiter, (req, res) => {
             }
 
             const otp       = generateResetToken();
-            const expiresAt = new Date(Date.now() + 600000);
+            const expiresAt = new Date(Date.now() + 300000); // RS04: Validade estrita de 5 minutos
 
             db.query(
                 'INSERT INTO otp_codes (user_id, code, expires_at) VALUES (?, ?, ?)',
@@ -725,7 +736,7 @@ app.post('/login', loginLimiter, (req, res) => {
                         user.id,
                         user.email,
                         'Your Pwnshop Login Code',
-                        `Hi ${user.username},\n\nYour one-time verification code is:\n\n${otp}\n\nThis code expires in 10 minutes. Do not share it with anyone.\n\n— The Pwnshop Team`
+                        `Hi ${user.username},\n\nYour one-time verification code is:\n\n${otp}\n\nThis code expires in 5 minutes. Do not share it with anyone.\n\n— The Pwnshop Team`
                     );
 
                     auditLog(user.id, 'LOGIN_INITIATED', `username: ${user.username} | OTP sent`, req);
@@ -739,10 +750,54 @@ app.post('/login', loginLimiter, (req, res) => {
     });
 });
 
+// ==========================================
+// RS04: Controle de Forca Bruta e Lockout de 15 Minutos para 2FA/OTP
+// ==========================================
+const otpFailedAttempts = new Map();
+
+function checkOtpLockout(key) {
+    const record = otpFailedAttempts.get(key);
+    if (!record) return { locked: false };
+    const now = Date.now();
+    if (record.lockedUntil && now < record.lockedUntil) {
+        const remainingMinutes = Math.ceil((record.lockedUntil - now) / (60 * 1000));
+        return { locked: true, remainingMinutes };
+    }
+    if (record.lockedUntil && now >= record.lockedUntil) {
+        otpFailedAttempts.delete(key);
+        return { locked: false };
+    }
+    return { locked: false, count: record.count || 0 };
+}
+
+function recordOtpFailure(key) {
+    const now = Date.now();
+    const record = otpFailedAttempts.get(key) || { count: 0, lockedUntil: 0 };
+    record.count++;
+    if (record.count >= 3) {
+        record.lockedUntil = now + (15 * 60 * 1000); // 15 minutos de lockout
+    }
+    otpFailedAttempts.set(key, record);
+    return record;
+}
+
+function clearOtpFailures(key) {
+    otpFailedAttempts.delete(key);
+}
+
 app.get('/verify-otp', (req, res) => {
     if (req.session.user) return res.redirect('/');
     if (!req.session.pendingUserId) return res.redirect('/login');
-    res.render('verify-otp', { error: null, inboxToken: req.session.pendingInboxToken || '' });
+
+    const clientIp = (req.headers['x-forwarded-for'] || req.ip || '').toString().split(',')[0].trim();
+    const lockoutKey = `user:${req.session.pendingUserId}:ip:${clientIp}`;
+    const lockoutStatus = checkOtpLockout(lockoutKey);
+
+    const errorMsg = lockoutStatus.locked
+        ? `Conta temporariamente bloqueada por excesso de tentativas. Tente novamente em ${lockoutStatus.remainingMinutes} minutos.`
+        : null;
+
+    res.render('verify-otp', { error: errorMsg, inboxToken: req.session.pendingInboxToken || '' });
 });
 
 app.post('/verify-otp', (req, res) => {
@@ -752,16 +807,44 @@ app.post('/verify-otp', (req, res) => {
     const { otp }  = req.body;
     const userId   = req.session.pendingUserId;
     const nextUrl  = req.session.pendingNext || '';
+    const clientIp = (req.headers['x-forwarded-for'] || req.ip || '').toString().split(',')[0].trim();
+    const lockoutKey = `user:${userId}:ip:${clientIp}`;
+
+    // RS04: Verificar se a conta/IP esta sob lockout de 15 minutos
+    const lockoutStatus = checkOtpLockout(lockoutKey);
+    if (lockoutStatus.locked) {
+        auditLog(userId, 'OTP_LOCKOUT_BLOCKED', `Blocked attempt during lockout for user_id: ${userId} | remaining: ${lockoutStatus.remainingMinutes}m`, req);
+        return res.status(429).render('verify-otp', {
+            error: `Conta temporariamente bloqueada por excesso de tentativas incorretas. Tente novamente em ${lockoutStatus.remainingMinutes} minutos.`,
+            inboxToken: req.session.pendingInboxToken || ''
+        });
+    }
 
     db.query(
         'SELECT * FROM otp_codes WHERE user_id = ? AND code = ? AND used = FALSE AND expires_at > NOW()',
         [userId, otp],
         (err, results) => {
             if (err || !results.length) {
-                auditLog(userId, 'OTP_FAILED', `user_id: ${userId} | submitted: ${otp}`, req);
-                return res.render('verify-otp', { error: 'Invalid or expired code. Please try again.', inboxToken: req.session.pendingInboxToken || '' });
+                const failRecord = recordOtpFailure(lockoutKey);
+                auditLog(userId, 'OTP_FAILED', `user_id: ${userId} | submitted: ${otp} | failedAttempts: ${failRecord.count}`, req);
+
+                if (failRecord.lockedUntil) {
+                    auditLog(userId, 'OTP_LOCKOUT_TRIGGERED', `Lockout triggered for user_id: ${userId} after 3 failed attempts`, req);
+                    return res.status(429).render('verify-otp', {
+                        error: 'Voce excedeu o limite de 3 tentativas incorretas. O acesso foi bloqueado por 15 minutos.',
+                        inboxToken: req.session.pendingInboxToken || ''
+                    });
+                }
+
+                const attemptsLeft = 3 - failRecord.count;
+                return res.render('verify-otp', {
+                    error: `Codigo incorreto ou expirado. Voce possui mais ${attemptsLeft} tentativa(s) antes do bloqueio da conta.`,
+                    inboxToken: req.session.pendingInboxToken || ''
+                });
             }
 
+            // Sucesso: limpar contador de falhas e marcar codigo como utilizado
+            clearOtpFailures(lockoutKey);
             db.query('UPDATE otp_codes SET used = TRUE WHERE id = ?', [results[0].id]);
 
             db.query('SELECT * FROM users WHERE id = ?', [userId], (err, users) => {
@@ -805,7 +888,7 @@ app.post('/admin/login', adminLoginLimiter, (req, res) => {
 
             const admin     = results[0];
             const otp       = generateResetToken();
-            const expiresAt = new Date(Date.now() + 600000);
+            const expiresAt = new Date(Date.now() + 300000); // RS04: Validade estrita de 5 minutos
 
             db.query(
                 'INSERT INTO otp_codes (user_id, code, expires_at) VALUES (?, ?, ?)',
@@ -817,7 +900,7 @@ app.post('/admin/login', adminLoginLimiter, (req, res) => {
                         admin.id,
                         admin.email,
                         'Your Pwnshop Admin Login Code',
-                        `Hi ${admin.username},\n\nYour admin login verification code is:\n\n${otp}\n\nThis code expires in 10 minutes. Do not share it with anyone.\n\n— The Pwnshop Team`
+                        `Hi ${admin.username},\n\nYour admin login verification code is:\n\n${otp}\n\nThis code expires in 5 minutes. Do not share it with anyone.\n\n— The Pwnshop Team`
                     );
 
                     auditLog(admin.id, 'ADMIN_LOGIN_INITIATED', `username: ${admin.username} | OTP sent`, req);
@@ -1803,8 +1886,37 @@ app.get('/seller/dashboard', (req, res) => {
     });
 });
 
+// ==========================================
+// RS06: Middleware Centralizado de Autorizacao RBAC para /admin (Deny-by-Default)
+// ==========================================
+app.use('/admin', (req, res, next) => {
+    // Permitir acesso a rota publica de login administrativo
+    if (req.path === '/login' || req.path === '/login/') return next();
+
+    // Se o usuario nao estiver autenticado, redireciona para a tela de login
+    if (!req.session || !req.session.user) {
+        return res.redirect('/admin/login');
+    }
+
+    // Se estiver autenticado mas seu papel NAO for 'admin': BLOQUEIO 403 FORBIDDEN
+    if (req.session.user.role !== 'admin') {
+        auditLog(
+            req.session.user.id,
+            'UNAUTHORIZED_ADMIN_ACCESS',
+            `Acesso administrativo negado para ${req.originalUrl} - usuario: ${req.session.user.username} (role: ${req.session.user.role})`,
+            req
+        );
+        return res.status(403).render('403', { user: req.session.user });
+    }
+
+    next();
+});
+
 function requireAdmin(req, res, next) {
-    if (!req.session.user || req.session.user.role !== 'admin') return res.redirect('/admin/login');
+    if (!req.session || !req.session.user) return res.redirect('/admin/login');
+    if (req.session.user.role !== 'admin') {
+        return res.status(403).render('403', { user: req.session.user });
+    }
     next();
 }
 

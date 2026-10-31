@@ -24,7 +24,7 @@ Conforme as diretrizes oficiais do trabalho da disciplina (detalhadas em [docs/e
 | **Etapa 1** | **Casos de Abuso e Modelagem de Ameaças com STRIDE** | Concluída | 📄 **[docs/etapa-1-ameacas-stride.md](docs/etapa-1-ameacas-stride.md)** |
 | **Etapa 2** | **Análise, Priorização e Tratamento de Riscos com o NIST CSF** | Concluída | 📄 **[docs/etapa-2-riscos-nist-csf.md](docs/etapa-2-riscos-nist-csf.md)** |
 | **Etapa 3** | **Projeto de uma Arquitetura Segura** | Concluída | 📄 **[docs/etapa-3-arquitetura-segura.md](docs/etapa-3-arquitetura-segura.md)** |
-| **Etapa 4** | Código Seguro e Testes de Segurança | Planejada | `docs/etapa-4-codigo-e-testes.md` *(em breve)* |
+| **Etapa 4** | **Código Seguro e Testes de Segurança** | Concluída | 📄 **[docs/etapa-4-codigo-seguro.md](docs/etapa-4-codigo-seguro.md)** |
 | **Etapa 5** | Verificação de Vulnerabilidades | Planejada | `docs/etapa-5-verificacao-vulnerabilidades.md` *(em breve)* |
 | **Etapa 6** | Monitoramento e Detecção de Intrusões | Planejada | `docs/etapa-6-monitoramento-deteccao.md` *(em breve)* |
 | **Etapa 7** | DevSecOps e Vídeo Final | Planejada | `docs/etapa-7-devsecops-e-video.md` *(em breve)* |

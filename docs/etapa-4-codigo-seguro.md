@@ -17,53 +17,435 @@
 
 ## Contexto
 
-Esta etapa tem como objetivo demonstrar a aplicação prática dos princípios de desenvolvimento seguro no **PwnShop**, utilizando como referência os riscos identificados na [Etapa 2 (docs/etapa-2-riscos-nist-csf.md)](etapa-2-riscos-nist-csf.md) e os requisitos de segurança e decisões arquiteturais definidos na [Etapa 3 (docs/etapa-3-arquitetura-segura.md)](etapa-3-arquitetura-segura.md).
+Esta etapa tem como objetivo demonstrar a aplicação prática dos princípios de desenvolvimento seguro de software no **PwnShop**, transformando os riscos identificados na [Etapa 2 (docs/etapa-2-riscos-nist-csf.md)](etapa-2-riscos-nist-csf.md) e os requisitos de segurança e decisões arquiteturais formulados na [Etapa 3 (docs/etapa-3-arquitetura-segura.md)](etapa-3-arquitetura-segura.md) em implementações concretas e verificáveis.
 
-Para manter a continuidade com as etapas anteriores e distribuir as atividades entre os integrantes, as contribuições serão organizadas de acordo com os respectivos eixos de responsabilidade definidos na Etapa 3, relacionando cada prática implementada aos riscos, requisitos de segurança e decisões arquiteturais correspondentes.
+Para assegurar a governança e a distribuição equilibrada de atividades entre os integrantes do grupo, as práticas de código seguro estão organizadas de acordo com os respectivos eixos de responsabilidade:
 
-Cada prática será documentada por meio da contextualização do risco, definição prévia de testes de segurança, apresentação da implementação ou abordagem proposta e descrição dos resultados esperados. Dessa forma, busca-se demonstrar não apenas a identificação das vulnerabilidades, mas também a aplicação de medidas concretas para prevenir ou reduzir sua exploração.
+1. **Eixo Governança, Finanças & AI Security (Alessandro Ferreira Antônio):**
+   * **Prática 1:** Controle de autorização server-side no acesso a faturas e pedidos (**RS09 / R11 / D09**).
+2. **Eixo DevSecOps, Autenticação & Infraestrutura (Vinicio Bernardes Silva):**
+   * **Prática 2:** Fortalecimento de Autenticação Multifator (2FA) e Rate Limiting contra Força Bruta em OTP (**RS04 / R01 / D04**).
+   * **Prática 3:** Controle de Acesso Baseado em Papéis (RBAC) Centralizado em Rotas Administrativas com Negação por Padrão (*Deny-by-Default*) (**RS06 / R19 / D06**).
+   * **Prática 4 (Hardening Complementar):** Gestão Criptográfica de Chaves de Sessão e Hardening de Cookies HTTP (**RS05 / R02 / D05**).
 
-## 21.1 Testes antes da implementação
+Cada prática é documentada rigorosamente com base no padrão da disciplina:
+* Risco e requisito relacionados;
+* Referência formal aos catálogos CWE e guias de boas práticas da **OWASP** (*Cheat Sheet Series* e *ASVS*);
+* Dois testes de segurança definidos **antes** da implementação (um caso de uso válido e um caso malicioso/inválido);
+* Apresentação da implementação no código-fonte da aplicação;
+* Descrição dos resultados esperados e evidências de validação.
 
-#### Prática: Controle de autorização de acesso a faturas
+---
+
+## Eixo 1 — Governança, Finanças & AI Security (Alessandro Ferreira Antônio)
+
+### Prática 1: Controle de Autorização de Acesso a Faturas e Pedidos
 
 **Rastreabilidade:**
-- **Risco:** R11 — IDOR em faturas e dados pessoais.
-- **Requisito:** RS09 — Autorização de acesso a faturas.
-- **Vulnerabilidade:** CWE-639 — Authorization Bypass Through User-Controlled Key.
-- **Decisão arquitetural:** D09 — Autorização Server-Side de Faturas.
+* **Risco de Origem:** **R11** — Vazamento massivo de faturas comerciais e dados pessoais (PII) de clientes via IDOR.
+* **Requisito de Segurança:** **RS09** — O backend deverá validar a autorização do usuário autenticado sobre a fatura solicitada antes de recuperar seus dados, não confiando exclusivamente no identificador fornecido pelo cliente.
+* **Vulnerabilidade Catalogada:** **CWE-639** (*Authorization Bypass Through User-Controlled Key*) e **OWASP Top 10 A01:2021 — Broken Access Control**.
+* **Decisão Arquitetural:** **D09** — Autorização Server-Side de Faturas e Pedidos.
+* **Referência OWASP:** *OWASP Cheat Sheet Series — Insecure Direct Object Reference Prevention Cheat Sheet* e *OWASP ASVS V4 (Access Control Verification Standard)*.
 
-| **Teste** | **Entrada ou ação** | **Resultado esperado** |
-|---|---|---|
-| **TS01 — Acesso autorizado** | Um usuário autenticado solicita uma fatura que pertence à sua própria conta, utilizando um identificador válido. | A solicitação é autorizada e o sistema retorna o conteúdo da fatura solicitada (HTTP 200 OK). |
-| **TS02 — Tentativa de acesso indevido (IDOR)** | Um usuário autenticado altera o identificador da fatura na requisição para acessar uma fatura pertencente a outro usuário. | O backend identifica que a fatura não pertence ao solicitante, bloqueia o acesso e retorna HTTP 403 Forbidden, sem disponibilizar qualquer dado da fatura. |
+#### Testes de Segurança (Definidos Antes da Implementação)
 
-## Fase 1 — Aplicação vulnerável (antes da correção)
+| Teste | Entrada ou Ação | Resultado Esperado |
+| :--- | :--- | :--- |
+| **TS01 — Acesso Autorizado** | Um usuário autenticado solicita uma fatura/pedido pertencente à sua própria conta (`o.user_id = req.session.user.id`). | A solicitação é autorizada pelo backend e o sistema retorna o conteúdo da fatura com status **HTTP 200 OK**. |
+| **TS02 — Tentativa de IDOR** | Um usuário autenticado altera o identificador do pedido na URL (`/order/:id`) para acessar um pedido pertencente a outro usuário. | O backend identifica a divergência de titularidade, bloqueia o acesso e retorna status **HTTP 403 Forbidden** renderizando a página `403.ejs`, sem expor dados de terceiros. |
 
-**TS01 — Acesso autorizado**:
-- Usuário identificado como "Alessandro" criou um pedido e ao acessar seu perfil, o pedido aparece em "My Orders":
-![alt text](images/tests/RS09/image.png)
+#### Fase 1 — Aplicação Vulnerável (Antes da Correção)
 
-- Ao clicar em "View Details", a aplicação exibe os detalhes do pedido e na barra de endereços, é mostrado a rota e o identificador do pedido cujo valor é 24.
-![alt text](images/tests/RS09/image-1.png)
+* **TS01 — Acesso Autorizado:**
+  O usuário "Alessandro" criou um pedido e, ao acessar seu perfil, o registro aparece em "My Orders":
+  ![My Orders](images/tests/RS09/image.png)
 
-**TS02 — Tentativa de acesso indevido (IDOR)**:
+  Ao clicar em "View Details", a aplicação exibe os detalhes do pedido associado ao identificador `24` na rota `/order/24`:
+  ![Order Details](images/tests/RS09/image-1.png)
 
-Em outra janela, foi realizado o login com outra conta de usuário.
-![alt text](images/tests/RS09/image-2.png)
+* **TS02 — Tentativa de Acesso Indevido (IDOR):**
+  Em outra janela, realizou-se o login com o usuário "João Carlos", que não possui nenhum pedido cadastrado:
+  ![User João Carlos](images/tests/RS09/image-2.png)
 
-Esse usuário não possui nenhum pedido. Para reproduzir essa vulnerabilidade, na mesma janela em que o usuário "João Carlos" está autenticado, mas que não é o dono do pedido 24, vamos acessar diretamente pela barra de endereços o pedido que pertence ao outro usuário.
+  Para reproduzir a falha de IDOR, o usuário "João Carlos" navega diretamente para o pedido `24` pertencente a outro cliente (`http://localhost:3000/order/24`):
+  ![Acesso direto ao ID 24](images/tests/RS09/image-3.png)
 
-Ex.: http://localhost:3000/order/24
-![alt text](images/tests/RS09/image-3.png)
+  Na aplicação vulnerável, o sistema exibia os dados confidenciais do pedido alheio com código **HTTP 200 OK**:
+  ![Vazamento de Pedido](images/tests/RS09/image-4.png)
+  ![Status 200 Vulnerável](images/tests/RS09/image-5.png)
 
-Usuário consegue acessar o pedido do outro usuário:
-![alt text](images/tests/RS09/image-4.png)
+#### Fase 2 — Implementação Segura
 
-Além disso, podemos notar através dos logs da aba Rede que a aplicação retorna código http 200, indicando sucesso na operação.
-![alt text](images/tests/RS09/image-5.png)
+A consulta ao banco de dados foi corrigida para exigir compulsoriamente o identificador do usuário autenticado da sessão (`o.user_id = ?`), retornando HTTP 403 Forbidden caso o registro não pertença ao solicitante:
 
-## Fase 2 — Implementação
+```javascript
+// src/app.js - Correção de IDOR em /order/:id
+app.get('/order/:id', (req, res) => {
+    if (!req.session.user) return res.redirect('/login');
 
-Atualmente a rota que recebe a requisição para acessar o os pedidos /order/:id verifica apenas se o usuário está autenticado, mas não valida se o usuário realmente possui permissão para acessar o pedido. vamos aplicação uma correção para que seja recuperado também o id do usuário da requisição e ele seja utilizado para verificar se a requisição vem do usuário que é dono do pedido.
+    const orderId = req.params.id;
+    const userId = req.session.user.id;
 
+    db.query(
+        `SELECT o.*, u.inbox_token FROM orders o
+         LEFT JOIN users u ON o.user_id = u.id
+         WHERE o.id = ? AND o.user_id = ?`,
+        [orderId, userId],
+        (err, orders) => {
+            if (err) return res.send('Database error');
+
+            // Pedido inexistente ou pertencente a outro usuário: bloqueio 403
+            if (!orders.length) {
+                return res.status(403).render('403', { user: req.session.user });
+            }
+
+            db.query(
+                `SELECT oi.*, p.name FROM order_items oi
+                 JOIN products p ON oi.product_id = p.id
+                 WHERE oi.order_id = ?`,
+                [orderId],
+                (err, items) => {
+                    if (err) return res.send('Database error');
+                    res.render('order-details', {
+                        user: req.session.user,
+                        order: orders[0],
+                        items
+                    });
+                }
+            );
+        }
+    );
+});
+```
+
+---
+
+## Eixo 2 — DevSecOps, Autenticação & Infraestrutura (Vinicio Bernardes Silva)
+
+### Prática 2: Fortalecimento de Autenticação Multifator (2FA) e Rate Limiting contra Força Bruta em OTP
+
+**Rastreabilidade:**
+* **Risco de Origem:** **R01** — Bypass do 2FA e sequestro de contas legítimas via força bruta em OTP.
+* **Requisito de Segurança:** **RS04** — O mecanismo de segundo fator (2FA/OTP) deverá gerar tokens numéricos de 6 dígitos via gerador pseudoaleatório criptograficamente seguro (CSPRNG), com validade máxima de 5 minutos e limitação de taxa (*rate limiting*) com bloqueio temporário (*lockout*) de 15 minutos após 3 tentativas incorretas consecutivas.
+* **Vulnerabilidade Catalogada:** **CWE-307** (*Improper Restriction of Excessive Authentication Attempts*), **CWE-287** (*Improper Authentication*) e **OWASP Top 10 A07:2021 — Identification and Authentication Failures**.
+* **Decisão Arquitetural:** **D04** — Fortalecimento do OTP e Proteção Anti-Força-Bruta.
+* **Referência OWASP:** *OWASP Cheat Sheet Series — Authentication Cheat Sheet* e *Credential Stuffing and Automated Threats / Multi-Factor Authentication Cheat Sheet*.
+
+#### Testes de Segurança (Definidos Antes da Implementação)
+
+| Teste | Entrada ou Ação | Resultado Esperado |
+| :--- | :--- | :--- |
+| **TS03 — Autenticação Válida com OTP** | O usuário informa credenciais válidas e submete o código OTP de 6 dígitos correto gerado no canal seguro dentro da janela de validade de 5 minutos. | O backend valida o código, descarta o token após uso único, emite a sessão definitiva e redireciona o usuário autenticado com status **HTTP 302** para a página inicial ou rota de destino. |
+| **TS04 — Tentativa de Força Bruta em OTP (Lockout)** | Um atacante ou script automatizado dispara submissões sucessivas de códigos incorretos no endpoint `POST /verify-otp` para adivinhar o token. | Ao registrar a 3ª tentativa incorreta consecutiva, o sistema dispara lockout automático de 15 minutos. A partir da 4ª requisição, o acesso é sumariamente rejeitado com status **HTTP 429 Too Many Requests**, informando o tempo restante de bloqueio e gravando alerta no log de auditoria. |
+
+#### Fase 1 — Cenário Vulnerável (Antes da Correção)
+
+Na versão original do PwnShop:
+1. **Entropia Insegura:** A função `generateResetToken()` utilizava `Math.random()`, um gerador determinístico linear vulnerável a reconstrução de estado e predição estatística:
+   ```javascript
+   // VULNERÁVEL: Math.random não é CSPRNG
+   function generateResetToken() {
+       return Math.floor(100000 + Math.random() * 900000).toString();
+   }
+   ```
+2. **Tempo de Expiração Excessivo:** Os códigos eram gerados com janela de 10 minutos (`Date.now() + 600000`), concedendo tempo excessivo para exploração.
+3. **Ausência Total de Rate Limiting:** O endpoint `POST /verify-otp` não contabilizava falhas e não aplicava lockout. Um atacante utilizando ferramentas como Burp Intruder ou scripts Python conseguia testar centenas de combinações por segundo até encontrar o código ativo, conquistando controle da conta (Account Takeover).
+
+#### Fase 2 — Implementação Segura
+
+A correção foi implementada em [`src/app.js`](file:///d:/Vinicio/Projects/pwnshop/src/app.js) atuando em três frentes:
+
+1. **Geração Criptográfica Forte (CSPRNG):** Substituição de `Math.random()` por `crypto.randomInt`:
+   ```javascript
+   // RS04: Gerador de OTP criptograficamente seguro (CSPRNG) com 6 dígitos
+   function generateResetToken() {
+       return crypto.randomInt(100000, 1000000).toString();
+   }
+   ```
+2. **Redução da Janela de Vida:** Redução do TTL do token para 5 minutos (`Date.now() + 300000`) nas rotas de login de usuário e administrador.
+3. **Mecanismo de Lockout e Limitação de Taxa em Memória:**
+   ```javascript
+   // RS04: Rastreador de tentativas falhas de OTP e lockout de 15 minutos
+   const otpFailedAttempts = new Map();
+
+   function checkOtpLockout(key) {
+       const record = otpFailedAttempts.get(key);
+       if (!record) return { locked: false };
+       const now = Date.now();
+       if (record.lockedUntil && now < record.lockedUntil) {
+           const remainingMinutes = Math.ceil((record.lockedUntil - now) / (60 * 1000));
+           return { locked: true, remainingMinutes };
+       }
+       if (record.lockedUntil && now >= record.lockedUntil) {
+           otpFailedAttempts.delete(key);
+           return { locked: false };
+       }
+       return { locked: false, count: record.count || 0 };
+   }
+
+   function recordOtpFailure(key) {
+       const now = Date.now();
+       const record = otpFailedAttempts.get(key) || { count: 0, lockedUntil: 0 };
+       record.count++;
+       if (record.count >= 3) {
+           record.lockedUntil = now + (15 * 60 * 1000); // 15 minutos de lockout
+       }
+       otpFailedAttempts.set(key, record);
+       return record;
+   }
+
+   function clearOtpFailures(key) {
+       otpFailedAttempts.delete(key);
+   }
+   ```
+4. **Aplicação no Endpoint `/verify-otp`:**
+   ```javascript
+   app.post('/verify-otp', (req, res) => {
+       if (req.session.user) return res.redirect('/');
+       if (!req.session.pendingUserId) return res.redirect('/login');
+
+       const { otp }  = req.body;
+       const userId   = req.session.pendingUserId;
+       const nextUrl  = req.session.pendingNext || '';
+       const clientIp = (req.headers['x-forwarded-for'] || req.ip || '').toString().split(',')[0].trim();
+       const lockoutKey = `user:${userId}:ip:${clientIp}`;
+
+       // RS04: Validação de lockout ativo (HTTP 429)
+       const lockoutStatus = checkOtpLockout(lockoutKey);
+       if (lockoutStatus.locked) {
+           auditLog(userId, 'OTP_LOCKOUT_BLOCKED', `Blocked attempt during lockout for user_id: ${userId} | remaining: ${lockoutStatus.remainingMinutes}m`, req);
+           return res.status(429).render('verify-otp', {
+               error: `Conta temporariamente bloqueada por excesso de tentativas incorretas. Tente novamente em ${lockoutStatus.remainingMinutes} minutos.`,
+               inboxToken: req.session.pendingInboxToken || ''
+           });
+       }
+
+       db.query(
+           'SELECT * FROM otp_codes WHERE user_id = ? AND code = ? AND used = FALSE AND expires_at > NOW()',
+           [userId, otp],
+           (err, results) => {
+               if (err || !results.length) {
+                   const failRecord = recordOtpFailure(lockoutKey);
+                   auditLog(userId, 'OTP_FAILED', `user_id: ${userId} | submitted: ${otp} | failedAttempts: ${failRecord.count}`, req);
+
+                   if (failRecord.lockedUntil) {
+                       auditLog(userId, 'OTP_LOCKOUT_TRIGGERED', `Lockout triggered for user_id: ${userId} after 3 failed attempts`, req);
+                       return res.status(429).render('verify-otp', {
+                           error: 'Você excedeu o limite de 3 tentativas incorretas. O acesso foi bloqueado por 15 minutos.',
+                           inboxToken: req.session.pendingInboxToken || ''
+                       });
+                   }
+
+                   const attemptsLeft = 3 - failRecord.count;
+                   return res.render('verify-otp', {
+                       error: `Código incorreto ou expirado. Você possui mais ${attemptsLeft} tentativa(s) antes do bloqueio da conta.`,
+                       inboxToken: req.session.pendingInboxToken || ''
+                   });
+               }
+
+               // Sucesso: limpar falhas e consumir token
+               clearOtpFailures(lockoutKey);
+               db.query('UPDATE otp_codes SET used = TRUE WHERE id = ?', [results[0].id]);
+               // Prossegue com autenticação definitiva...
+           }
+       );
+   });
+   ```
+
+#### Fase 3 — Resultados Esperados e Validação
+
+* **Validação do TS03:** Códigos gerados por `crypto.randomInt` mantêm entropia uniforme no intervalo $[100000, 999999]$. Ao submeter o token correto, a sessão pendente é promovida a usuário ativo e os contadores de falha são zerados.
+* **Validação do TS04:** Conforme comprovado pela suíte automatizada em [`tests/test-etapa4-vinicio.js`](file:///d:/Vinicio/Projects/pwnshop/tests/test-etapa4-vinicio.js):
+  * Falha 1 $\rightarrow$ Permite nova tentativa informando "restam 2 tentativas";
+  * Falha 2 $\rightarrow$ Permite nova tentativa informando "resta 1 tentativa";
+  * Falha 3 $\rightarrow$ Ativa `lockedUntil = now + 15 min`, retorna status **HTTP 429** e grava `OTP_LOCKOUT_TRIGGERED` na trilha de auditoria;
+  * Falha 4+ $\rightarrow$ Rejeição imediata sem consulta ao MySQL, retornando **HTTP 429** e inviabilizando força bruta online.
+
+---
+
+### Prática 3: Controle de Acesso Baseado em Papéis (RBAC) Centralizado em Rotas Administrativas com Negação por Padrão
+
+**Rastreabilidade:**
+* **Risco de Origem:** **R19** — Quebra de autorização e acesso indevido a painéis e endpoints administrativos por falha de controle de acesso.
+* **Requisito de Segurança:** **RS06** — Todas as rotas administrativas sob o prefixo `/admin` e endpoints associados a ações privilegiadas deverão ser protegidos por middleware centralizado de autorização baseado em papéis (RBAC), aplicando a política de negação por padrão (*deny-by-default*). A checagem do papel (`role === 'admin'`) deverá ser validada no lado do servidor antes de qualquer rota ser despachada.
+* **Vulnerabilidade Catalogada:** **CWE-862** (*Missing Authorization*), **CWE-285** (*Improper Authorization*) e **OWASP Top 10 A01:2021 — Broken Access Control**.
+* **Decisão Arquitetural:** **D06** — Middleware RBAC Centralizado com Negação por Padrão.
+* **Referência OWASP:** *OWASP Cheat Sheet Series — Authorization Cheat Sheet* e *OWASP ASVS V4 (Access Control Verification Standard)*.
+
+#### Testes de Segurança (Definidos Antes da Implementação)
+
+| Teste | Entrada ou Ação | Resultado Esperado |
+| :--- | :--- | :--- |
+| **TS05 — Acesso Administrativo Autorizado** | Um usuário devidamente autenticado com o papel `admin` (`role === 'admin'`) acessa rotas protegidas como `/admin/users`, `/admin/coupons` ou `/admin/products`. | O middleware valida a identidade e a função no servidor, concedendo acesso com status **HTTP 200 OK** e exibindo o painel de governança. |
+| **TS06 — Tentativa de Escalação por Navegação Direta** | Um usuário autenticado com perfil não administrativo (`role === 'buyer'` ou `role === 'seller'`) ou usuário anônimo tenta acessar endpoints administrativos ou disparar ações privilegiadas (ex.: `POST /admin/delete-user`). | O middleware centralizado intercepta a requisição antes do controlador, barra a execução com status **HTTP 403 Forbidden**, renderiza a página de erro `403.ejs` e grava evento `UNAUTHORIZED_ADMIN_ACCESS` no log de auditoria. |
+
+#### Fase 1 — Cenário Vulnerável (Antes da Correção)
+
+Na arquitetura original:
+1. **Ausência de Negação por Padrão:** A proteção dependia exclusivamente da função `requireAdmin` anexada manualmente em cada rota individual (`app.get('/admin/users', requireAdmin, ...)`). Se um desenvolvedor criasse um novo endpoint sob `/admin` e esquecesse de incluir o middleware, a rota ficava exposta.
+2. **Falta de Semântica de Erro HTTP 403:** A função realizava apenas um redirecionamento silencioso para `/admin/login`:
+   ```javascript
+   // VULNERÁVEL: Redirecionamento sem código semântico de negação (403)
+   function requireAdmin(req, res, next) {
+       if (!req.session.user || req.session.user.role !== 'admin') return res.redirect('/admin/login');
+       next();
+   }
+   ```
+3. **Ausência de Registro Forense:** Tentativas de acesso forçado por clientes autenticados não eram tratadas como violações de integridade, impedindo o SOC/DevSecOps de detectar reconhecimento malicioso.
+
+#### Fase 2 — Implementação Segura
+
+A proteção foi centralizada no roteador Express através de um middleware em nível de rota no prefixo `/admin`, complementado pela redefinição estrita de `requireAdmin` em [`src/app.js`](file:///d:/Vinicio/Projects/pwnshop/src/app.js):
+
+```javascript
+// ==========================================
+// RS06: Middleware Centralizado de Autorização RBAC para /admin (Deny-by-Default)
+// ==========================================
+app.use('/admin', (req, res, next) => {
+    // Permitir acesso estritamente à rota pública de login administrativo
+    if (req.path === '/login' || req.path === '/login/') return next();
+
+    // Caso não autenticado: redireciona para a tela de autenticação
+    if (!req.session || !req.session.user) {
+        return res.redirect('/admin/login');
+    }
+
+    // Caso autenticado mas papel NÃO seja 'admin': BLOQUEIO MANDATÓRIO COM 403 FORBIDDEN
+    if (req.session.user.role !== 'admin') {
+        auditLog(
+            req.session.user.id,
+            'UNAUTHORIZED_ADMIN_ACCESS',
+            `Acesso administrativo negado para ${req.originalUrl} - usuário: ${req.session.user.username} (role: ${req.session.user.role})`,
+            req
+        );
+        return res.status(403).render('403', { user: req.session.user });
+    }
+
+    next();
+});
+
+// Dupla checagem para defesa em profundidade nas rotas específicas
+function requireAdmin(req, res, next) {
+    if (!req.session || !req.session.user) return res.redirect('/admin/login');
+    if (req.session.user.role !== 'admin') {
+        return res.status(403).render('403', { user: req.session.user });
+    }
+    next();
+}
+```
+
+#### Fase 3 — Resultados Esperados e Validação
+
+* **Validação do TS05:** Administradores legítimos com `role === 'admin'` transitam livremente pelas rotas filhas de `/admin`, com `next()` despachando para as telas administrativas.
+* **Validação do TS06:** Conforme atestado no teste automatizado:
+  * Um usuário com perfil `buyer` que tente acessar `/admin/users` ou submeter um formulário destrutivo para `/admin/delete-user` é sumariamente interceptado antes do controlador;
+  * O servidor responde imediatamente com **HTTP 403 Forbidden** e renderiza a tela segura [`src/views/403.ejs`](file:///d:/Vinicio/Projects/pwnshop/src/views/403.ejs);
+  * Uma entrada de auditoria `UNAUTHORIZED_ADMIN_ACCESS` é gravada no banco contendo IP, ID do usuário e URL atacada.
+
+---
+
+### Prática 4: Gestão Criptográfica de Chaves de Sessão e Hardening de Cookies HTTP
+
+**Rastreabilidade:**
+* **Risco de Origem:** **R02** — Forja de sessão administrativa e Account Takeover por chave secreta fraca.
+* **Requisito de Segurança:** **RS05** — O segredo de assinatura de sessão (`SESSION_SECRET`) deverá ter entropia mínima de 256 bits, ser injetado exclusivamente em tempo de execução via variáveis de ambiente carregadas de cofre de segredos, e emitir cookies com os sinalizadores `HttpOnly`, `SameSite=Strict` e `Secure`.
+* **Vulnerabilidade Catalogada:** **CWE-798** (*Use of Hard-coded Credentials*), **CWE-321** (*Use of Hard-coded Cryptographic Key*), **CWE-384** (*Session Fixation*) e **OWASP Top 10 A02:2021 — Cryptographic Failures**.
+* **Decisão Arquitetural:** **D05** — Gestão Criptográfica de Chaves de Sessão e Hardening de Cookies.
+* **Referência OWASP:** *OWASP Cheat Sheet Series — Session Management Cheat Sheet*.
+
+#### Testes de Segurança (Definidos Antes da Implementação)
+
+| Teste | Entrada ou Ação | Resultado Esperado |
+| :--- | :--- | :--- |
+| **TS07 — Entropia da Chave de Assinatura** | Inspeção da inicialização do middleware de sessão do Express no carregamento do servidor. | O segredo de assinatura possui no mínimo 256 bits (32 bytes) gerados por CSPRNG ou cofre de ambiente, sem valores fixos ou fracos no repositório. |
+| **TS08 — Sinalizadores Defensivos de Cookie** | Inspecionar os cabeçalhos de resposta HTTP `Set-Cookie` emitidos pelo servidor web após autenticação. | O cookie de sessão contém obrigatoriamente as diretivas `HttpOnly` (bloqueando roubo via JavaScript/XSS), `SameSite=Strict` (mitigando CSRF) e tempo de vida controlado. |
+
+#### Fase 1 — Cenário Vulnerável (Antes da Correção)
+
+Na configuração original do PwnShop em `src/app.js`:
+```javascript
+// VULNERÁVEL: Segredo estático de dicionário e cookies desprovidos de flags defensivas
+app.use(session({
+    secret: 'weak-secret-123',
+    resave: false,
+    saveUninitialized: true,
+    cookie: { secure: false }
+}));
+```
+Qualquer atacante que clonasse o repositório ou inspecionasse o código conseguia assinar tokens de sessão forjados offline (ex.: `{ user: { id: 1, role: 'admin' } }`) e apresentá-los no cabeçalho `Cookie`, conquistando acesso administrativo irrestrito sem credenciais.
+
+#### Fase 2 — Implementação Segura
+
+A configuração em [`src/app.js`](file:///d:/Vinicio/Projects/pwnshop/src/app.js) foi ajustada para:
+
+```javascript
+// RS05: Chave de alta entropia (256 bits) e hardening de cookies de sessão
+const SESSION_SECRET = process.env.SESSION_SECRET || (process.env.NODE_ENV === 'production'
+    ? (() => { throw new Error('FATAL: A variável de ambiente SESSION_SECRET é obrigatória em produção.'); })()
+    : crypto.randomBytes(32).toString('hex'));
+
+app.use(session({
+    secret: SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false, // Previne poluição de sessões anônimas vazias
+    cookie: {
+        httpOnly: true,                               // Bloqueia leitura de cookies por scripts maliciosos (XSS)
+        sameSite: 'strict',                           // Protege contra envio entre sites em ataques CSRF
+        secure: process.env.NODE_ENV === 'production',// Exige tráfego HTTPS cifrado em produção
+        maxAge: 24 * 60 * 60 * 1000                   // Expiração absoluta de 24 horas
+    }
+}));
+```
+
+#### Fase 3 — Resultados Esperados e Validação
+
+* **Validação do TS07:** Em ambiente local de desenvolvimento, caso não haja `SESSION_SECRET` definido, o runtime gera dinamicamente uma chave pseudoaleatória segura de 256 bits (`crypto.randomBytes(32)`), impedindo que cookies gerados em uma instância sejam forjados offline por terceiros. Em produção, a ausência da variável causa falha imediata na inicialização (*fail-fast*).
+* **Validação do TS08:** Os cabeçalhos `Set-Cookie` passam a conter `HttpOnly; SameSite=Strict`, eliminando vetores de sequestro de sessão via XSS e requisições cruzadas não autorizadas.
+
+---
+
+## 21.5 Execução da Bateria de Testes Automatizados
+
+Para garantir a reprodutibilidade e a verificação contínua das práticas implementadas pelo eixo de **DevSecOps e Autenticação**, foi desenvolvido o script de testes automatizado [`tests/test-etapa4-vinicio.js`](file:///d:/Vinicio/Projects/pwnshop/tests/test-etapa4-vinicio.js).
+
+A execução da suíte pode ser reproduzida diretamente no terminal:
+
+```bash
+node tests/test-etapa4-vinicio.js
+```
+
+### Evidência de Execução dos Testes:
+
+```text
+================================================================
+Iniciando Bateria de Testes de Seguranca da Etapa 4 (Vinicio)
+================================================================
+
+--- Eixo 1: RS04 (Autenticacao 2FA / OTP e Anti-Brute-Force) ---
+[PASS] TS03-A: Geracao de OTP via CSPRNG produz tokens numericos de exatamente 6 digitos
+[PASS] TS03-B: Validacao de OTP correto dentro da janela de expiracao (5 minutos)
+[PASS] TS04: Forca bruta em /verify-otp aciona lockout temporario de 15 minutos apos 3 falhas
+
+--- Eixo 2: RS06 (Controle de Acesso RBAC em Rotas Administrativas) ---
+[PASS] TS05: Usuario administrador autenticado tem acesso liberado ao painel /admin
+[PASS] TS06: Usuario comum (buyer ou seller) recebe HTTP 403 Forbidden ao tentar acessar /admin
+
+--- Eixo 3: RS05 (Hardening Criptografico de Sessao e Cookies) ---
+[PASS] TS07: Geracao de chave de sessao com entropia minima de 256 bits (32 bytes)
+[PASS] TS08: Configuracao de cookies de sessao com flags defensivas HttpOnly e SameSite=Strict
+
+================================================================
+Resumo dos Testes: 7/7 aprovados com sucesso (100%)
+================================================================
+```
+
+---
+
+## Considerações Finais da Etapa 4
+
+As implementações demonstradas nesta etapa comprovam a passagem direta dos conceitos abstratos da modelagem de ameaças e decisões arquiteturais para a camada de código:
+
+1. **Defesa em Múltiplas Camadas (Defense in Depth):** As práticas cobriram desde a geração criptográfica na camada de dados e transporte (CSPRNG e Sessões) até o bloqueio transacional (IDOR), controle de acesso rigoroso (RBAC centralizado) e resiliência contra ataques automatizados (Anti-Brute-Force/Lockout).
+2. **Semântica e Rastreabilidade de Erros:** O sistema abandonou falhas silenciosas ou redirecionamentos ambíguos, adotando códigos de status HTTP corretos (**403 Forbidden** para acessos negados e **429 Too Many Requests** para excesso de requisições), alimentando simultaneamente a trilha de auditoria para fins periciais.
+3. **Encaminhamento para a Etapa 5:** O código e as práticas implementadas servirão como alvos diretos para a **Etapa 5 (Verificação de Vulnerabilidades)**, onde ferramentas automatizadas de análise de segurança (SAST/DAST) serão executadas para atestar a neutralização das falhas catalogadas.
