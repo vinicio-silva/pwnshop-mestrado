@@ -38,3 +38,27 @@ Cada prática será documentada por meio da contextualização do risco, defini�
 | **TS01 — Acesso autorizado** | Um usuário autenticado solicita uma fatura que pertence à sua própria conta, utilizando um identificador válido. | A solicitação é autorizada e o sistema retorna o conteúdo da fatura solicitada (HTTP 200 OK). |
 | **TS02 — Tentativa de acesso indevido (IDOR)** | Um usuário autenticado altera o identificador da fatura na requisição para acessar uma fatura pertencente a outro usuário. | O backend identifica que a fatura não pertence ao solicitante, bloqueia o acesso e retorna HTTP 403 Forbidden, sem disponibilizar qualquer dado da fatura. |
 
+## Fase 1 — Aplicação vulnerável (antes da correção)
+
+**TS01 — Acesso autorizado**:
+- Usuário identificado como "Alessandro" criou um pedido e ao acessar seu perfil, o pedido aparece em "My Orders":
+![alt text](images/tests/RS09/image.png)
+
+- Ao clicar em "View Details", a aplicação exibe os detalhes do pedido e na barra de endereços, é mostrado a rota e o identificador do pedido cujo valor é 24.
+![alt text](images/tests/RS09/image-1.png)
+
+**TS02 — Tentativa de acesso indevido (IDOR)**:
+
+Em outra janela, foi realizado o login com outra conta de usuário.
+![alt text](images/tests/RS09/image-2.png)
+
+Esse usuário não possui nenhum pedido. Para reproduzir essa vulnerabilidade, na mesma janela em que o usuário "João Carlos" está autenticado, mas que não é o dono do pedido 24, vamos acessar diretamente pela barra de endereços o pedido que pertence ao outro usuário.
+
+Ex.: http://localhost:3000/order/24
+![alt text](images/tests/RS09/image-3.png)
+
+Usuário consegue acessar o pedido do outro usuário:
+![alt text](images/tests/RS09/image-4.png)
+
+Além disso, podemos notar através dos logs da aba Rede que a aplicação retorna código http 200, indicando sucesso na operação.
+![alt text](images/tests/RS09/image-5.png)
