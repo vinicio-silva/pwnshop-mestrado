@@ -118,6 +118,17 @@ app.get('/order/:id', (req, res) => {
     );
 });
 ```
+#### Fase 3 — Aplicação (Após a Correção)
+
+* **TS01 — Acesso Autorizado:**
+![Acesso autorizado após correção](images/tests/RS09/acesso_autorizado.png)
+Após aplicar a correção, o cliente que é dono do pedido continua acessando normalmente seu pedido.
+
+* **TS02 — Tentativa de Acesso Indevido (IDOR):**
+![Acesso negado após correção](images/tests/RS09/acesso_negado.png)
+![Status 403](images/tests/RS09/acesso_negado_status.png)
+
+Após a correção, ao tentar acessar o pedido de outro cliente, a aplicação retorna o código HTTP 403 Forbidden e redireciona o usuário para uma página específica de erro. 
 
 ---
 
