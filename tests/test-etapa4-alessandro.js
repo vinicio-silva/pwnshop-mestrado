@@ -1,3 +1,20 @@
+// ============================================================
+// ETAPA 4 - CÓDIGO SEGURO E TESTES DE SEGURANÇA
+// Responsável: Alessandro Ferreira Antônio
+//
+// Práticas avaliadas:
+// - R11: IDOR em faturas e dados pessoais
+// - R05: Race Condition na carteira digital
+//
+// Objetivo:
+// Simular cenários de exploração das vulnerabilidades identificadas
+// e validar o comportamento esperado após a implementação das
+// respectivas medidas de segurança.
+//
+// Observação:
+// Os testes são simulações em ambiente controlado, sem acesso
+// direto ao banco de dados ou execução das rotas da aplicação.
+// ============================================================
 
 const assert = require('assert');
 
