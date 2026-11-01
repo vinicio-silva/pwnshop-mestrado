@@ -692,15 +692,6 @@ app.get('/login', (req, res) => {
 app.post('/login', loginLimiter, (req, res) => {
     const { username, password, next } = req.body;
 
-
-
-
-
-
-
-
-
-
     const query = `SELECT * FROM users WHERE (username='${username}' OR email='${username}')`;
 
     db.query(query, (err, results) => {
@@ -1161,20 +1152,11 @@ app.post('/wallet/topup/vulnbank', checkoutLimiter, async (req, res) => {
         // In lab vuln mode the check is skipped — replaying a valid reference credits
         // the wallet again without a new charge.
         const doCredit = () => {
-            // VULNERABILITY (race condition): non-atomic SELECT then UPDATE creates a
-            // TOCTOU window. Two concurrent top-up requests can both read the same
-            // balance, both compute the same new value, and the second write wins —
-            // effectively crediting the wallet only once instead of twice, or the
-            // opposite: both succeed and the wallet is double-credited depending on timing.
-            db.query('SELECT wallet_amount FROM users WHERE id = ?', [userId], (selErr, selRows) => {
-                if (selErr || !selRows.length) {
-                    return res.redirect('/profile?wallet_error=' + encodeURIComponent('Database error while funding wallet'));
-                }
-                const currentBalance = parseFloat(selRows[0].wallet_amount || 0);
-                const newBalance = currentBalance + creditedAmount;
-
-                db.query('UPDATE users SET wallet_amount = ? WHERE id = ?', [newBalance, userId], (updErr) => {
-                    if (updErr) {
+            db.query(
+                'UPDATE users SET wallet_amount = wallet_amount + ? WHERE id = ?',
+                [creditedAmount, userId],
+                (updErr, updResult) => {
+                    if (updErr || updResult.affectedRows === 0) {
                         return res.redirect('/profile?wallet_error=' + encodeURIComponent('Database error while funding wallet'));
                     }
 
@@ -1188,8 +1170,8 @@ app.post('/wallet/topup/vulnbank', checkoutLimiter, async (req, res) => {
                             req);
                         res.redirect('/profile?wallet_success=' + encodeURIComponent('Wallet funded with Vulnbank: ₦' + creditedAmount.toFixed(2)));
                     });
-                });
-            });
+                }
+            );
         };
 
         if (!VULNBANK_LAB_VULN) {

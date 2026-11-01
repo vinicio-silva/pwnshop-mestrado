@@ -23,6 +23,7 @@ Para assegurar a governança e a distribuição equilibrada de atividades entre 
 
 1. **Eixo Governança, Finanças & AI Security (Alessandro Ferreira Antônio):**
    * **Prática 1:** Controle de autorização server-side no acesso a faturas e pedidos (**RS09 / R11 / D09**).
+   * **Prática 5:** (Race Condition na carteira digital)s (**RS07 / R5 / D07**).
 2. **Eixo DevSecOps, Autenticação & Infraestrutura (Vinicio Bernardes Silva):**
    * **Prática 2:** Fortalecimento de Autenticação Multifator (2FA) e Rate Limiting contra Força Bruta em OTP (**RS04 / R01 / D04**).
    * **Prática 3:** Controle de Acesso Baseado em Papéis (RBAC) Centralizado em Rotas Administrativas com Negação por Padrão (*Deny-by-Default*) (**RS06 / R19 / D06**).
@@ -129,6 +130,184 @@ Após aplicar a correção, o cliente que é dono do pedido continua acessando n
 ![Status 403](images/tests/RS09/acesso_negado_status.png)
 
 Após a correção, ao tentar acessar o pedido de outro cliente, a aplicação retorna o código HTTP 403 Forbidden e redireciona o usuário para uma página específica de erro. 
+
+### Prática 5: Controle de Concorrência nas Operações da Carteira Digital
+
+**Rastreabilidade:**
+
+- **Risco de Origem:** **R05** — Race Condition na carteira digital, permitindo inconsistências no saldo devido à execução concorrente de operações de crédito.
+- **Requisito de Segurança:** **RS07** — O backend deverá garantir a integridade das operações de atualização do saldo da carteira, assegurando que operações financeiras concorrentes sejam processadas de forma atômica, sem perda ou duplicidade de créditos.
+- **Vulnerabilidade Catalogada:** **CWE-362** (*Concurrent Execution using Shared Resource with Improper Synchronization*), relacionada à condição de corrida no acesso e atualização de recursos compartilhados.
+- **Decisão Arquitetural:** **D07** — Controle de Concorrência nas Operações da Carteira Digital.
+- **Referência OWASP:** *OWASP Cheat Sheet Series — Transaction Authorization Cheat Sheet* e *OWASP ASVS — V4: Access Control Verification Requirements*, como referências complementares de segurança das operações. 
+
+#### Testes de Segurança (Definidos Antes da Implementação)
+
+| Teste | Entrada ou Ação | Resultado Esperado |
+| :--- | :--- | :--- |
+| **TS01 — Recarga Individual Autorizada** | Um usuário autenticado realiza uma recarga válida na própria carteira, utilizando uma transação de pagamento aprovada. | A operação é concluída com sucesso, o saldo é incrementado pelo valor correto e a alteração é persistida no banco de dados. |
+| **TS02 — Recargas Simultâneas** | Um usuário autenticado realiza duas operações de recarga simultâneas na própria carteira, com valores distintos e pagamentos aprovados. | O backend processa ambas as operações sem perda de atualização. O saldo final deve corresponder ao saldo inicial acrescido da soma dos dois créditos. |
+
+#### Fase 1 — Cenário Vulnerável (Antes da Correção)
+
+Na versão original do PwnShop, a rota `POST /wallet/topup/vulnbank` realiza a atualização do saldo da carteira digital por meio de duas operações independentes no banco de dados, sem controle transacional de concorrência:
+
+1. **Leitura e Atualização Não Atômicas do Saldo:** A implementação consulta o saldo atual do usuário por meio de um `SELECT` e, posteriormente, calcula o novo saldo na aplicação antes de executar um `UPDATE`. Essa separação cria uma janela de concorrência (*Race Condition*), permitindo que duas requisições simultâneas leiam o mesmo saldo e sobrescrevam as atualizações uma da outra.
+
+   ```javascript
+   // VULNERÁVEL: SELECT e UPDATE executados separadamente
+   db.query(
+       'SELECT wallet_amount FROM users WHERE id = ?',
+       [userId],
+       (selErr, selRows) => {
+           if (selErr || !selRows.length) {
+               return res.redirect('/profile?wallet_error=Database error');
+           }
+
+           const currentBalance = parseFloat(selRows[0].wallet_amount || 0);
+           const newBalance = currentBalance + creditedAmount;
+
+           db.query(
+               'UPDATE users SET wallet_amount = ? WHERE id = ?',
+               [newBalance, userId],
+               (updErr) => {
+                   if (updErr) {
+                       return res.redirect('/profile?wallet_error=Database error');
+                   }
+
+                   // Prossegue com o processamento da recarga...
+               }
+           );
+       }
+   );
+   ```
+
+2. **Ausência de Sincronização entre Operações Concorrentes:** Não existe mecanismo de bloqueio do registro da carteira ou controle transacional que coordene as atualizações simultâneas. Dessa forma, duas operações podem consultar o mesmo saldo inicial e calcular valores independentes, ocasionando a perda de uma das atualizações (*Lost Update*).
+
+3. **Possibilidade de Inconsistência Financeira:** Considerando um saldo inicial de ₦1.000 e duas recargas simultâneas de ₦500 e ₦300, o saldo correto deveria ser ₦1.800. Entretanto, se ambas as requisições consultarem o saldo antes de qualquer atualização, poderão calcular, respectivamente, ₦1.500 e ₦1.300. A última atualização sobrescreverá a anterior, fazendo com que o saldo final fique incorreto.
+
+Essa falha caracteriza uma condição de corrida no acesso a um recurso compartilhado, podendo provocar inconsistências financeiras e perda de atualizações em operações concorrentes.
+
+A vulnerabilidade está relacionada à **CWE-362 — Concurrent Execution using Shared Resource with Improper Synchronization** e ao risco **R05 — Race Condition na carteira digital**.
+
+#### Fase 2 — Implementação Segura
+
+Para corrigir a vulnerabilidade R05 — Race Condition na carteira digital, foi alterada a lógica de atualização do saldo na rota `POST /wallet/topup/vulnbank`.
+
+A implementação original realizava a leitura do saldo por meio de uma instrução `SELECT`, calculava o novo valor na aplicação e, posteriormente, executava um `UPDATE` para gravar o resultado. Essa sequência permitia que duas requisições concorrentes lessem o mesmo saldo inicial e sobrescrevessem as atualizações uma da outra, ocasionando a perda de créditos (*Lost Update*).
+
+**1. Substituição da operação não atômica por atualização atômica:**
+
+Foi removida a consulta prévia do saldo e o cálculo do novo valor na aplicação. Em seu lugar, foi implementada uma atualização diretamente no banco de dados, utilizando uma operação de incremento sobre o valor atual da carteira:
+
+```javascript
+const doCredit = () => {
+    db.query(
+        'UPDATE users SET wallet_amount = wallet_amount + ? WHERE id = ?',
+        [creditedAmount, userId],
+        (updErr, updResult) => {
+            if (updErr || updResult.affectedRows === 0) {
+                return res.redirect('/profile?wallet_error=' + encodeURIComponent('Database error while funding wallet'));
+            }
+
+            db.query('INSERT INTO vulnbank_tx_log (user_id, reference, amount, flow) VALUES (?, ?, ?, ?)',
+                [userId, ref, creditedAmount, 'wallet_topup'], () => {});
+
+            db.query('SELECT * FROM users WHERE id = ?', [userId], (uErr, rows) => {
+                if (!uErr && rows.length) req.session.user = rows[0];
+                auditLog(userId, 'WALLET_TOPUP_VULNBANK',
+                    `ref: ${ref} | requested: ${amount.toFixed(2)} | credited: ${creditedAmount.toFixed(2)}`,
+                    req);
+                res.redirect('/profile?wallet_success=' + encodeURIComponent('Wallet funded with Vulnbank: ₦' + creditedAmount.toFixed(2)));
+            });
+        }
+    );
+};
+```
+
+**2. Funcionamento da correção:**
+
+A instrução `UPDATE users SET wallet_amount = wallet_amount + ? WHERE id = ?` realiza o incremento diretamente sobre o valor atual da coluna no banco de dados.
+
+Dessa forma, o cálculo do novo saldo deixa de depender de uma leitura anterior realizada pela aplicação. Quando duas recargas são processadas simultaneamente, cada atualização é aplicada sobre o saldo vigente da carteira, evitando que uma operação sobrescreva o crédito realizado pela outra.
+
+**3. Preservação do fluxo original da aplicação:**
+
+A alteração ficou restrita à operação de atualização do saldo. As demais funcionalidades foram mantidas, incluindo:
+
+- Registro da transação na tabela `vulnbank_tx_log`;
+- Consulta dos dados atualizados do usuário para atualização da sessão;
+- Registro da operação por meio de `auditLog()`;
+- Redirecionamento com mensagem de sucesso ou erro.
+
+Com essa implementação, o requisito RS07 é atendido no aspecto de atualização atômica do saldo, em alinhamento com a decisão arquitetural D07, reduzindo o risco de inconsistência financeira decorrente de operações concorrentes.
+
+#### Fase 3 — Resultados Esperados e Validação
+
+- **Validação do TS05:** A atualização do saldo utiliza uma operação atômica diretamente no banco de dados (`wallet_amount = wallet_amount + ?`), eliminando a necessidade de consultar previamente o saldo e calcular o novo valor na aplicação. Dessa forma, cada crédito é aplicado sobre o valor atual da carteira, evitando a sobrescrita de atualizações anteriores.
+
+Foi criado um arquivo de teste automatizado que simula o comportamento da recarga da carteira antes e depois da correção. O arquivo encontra-se em [`tests/test-etapa4-alessandro.js`](tests/test-etapa4-alessandro.js).
+
+A execução da suíte pode ser reproduzida diretamente no terminal:
+
+```bash
+node tests/test-etapa4-alessandro.js
+```
+
+### Evidência de Execução dos Testes:
+
+```text
+==============================================
+ ETAPA 4 - R05: RACE CONDITION
+==============================================
+
+[TS05] Implementação vulnerável
+✅ PASS: Duas operações leem o mesmo saldo inicial
+✅ PASS: Reprodução da perda de atualização (Lost Update)
+
+[TS06] Implementação corrigida
+✅ PASS: Créditos concorrentes são preservados
+
+==============================================
+ COMPARATIVO DOS RESULTADOS
+==============================================
+
+Antes da correção:
+Saldo inicial:  ₦1000
+Recarga A:      ₦500
+Recarga B:      ₦300
+Saldo esperado: ₦1800
+Saldo obtido:   ₦1300
+Valor perdido:  ₦500
+
+Depois da correção:
+Saldo inicial:  ₦1000
+Recarga A:      ₦500
+Recarga B:      ₦300
+Saldo esperado: ₦1800
+Saldo obtido:   ₦1800
+Valor perdido:  ₦0
+
+==============================================
+ RESUMO DOS TESTES
+==============================================
+PASS: 3
+FAIL: 0
+==============================================
+```
+
+- **Validação do TS06:** Conforme demonstrado pela suíte automatizada em [`tests/test-etapa4-alessandro.js`](tests/test-etapa4-alessandro.js):
+  - Saldo inicial de ₦1.000;
+  - Primeira operação de crédito de ₦500;
+  - Segunda operação de crédito de ₦300;
+  - Ambas as operações são executadas concorrentemente;
+  - O saldo esperado após as duas operações é de **₦1.800**, preservando integralmente os créditos realizados.
+
+- **Comparação dos resultados antes e depois da correção:**
+  - **Antes da correção:** as duas operações leem o saldo inicial de ₦1.000 e calculam seus respectivos novos valores. A última atualização sobrescreve a anterior, resultando em saldo de ₦1.300 e perda de ₦500.
+  - **Depois da correção:** as operações utilizam incremento atômico sobre o saldo atual, resultando em ₦1.800, sem perda dos créditos.
+
+**Obs.:** Os testes TS05 e TS06 utilizam simulações controladas para representar o comportamento das operações de crédito da carteira digital antes e depois da correção. As simulações reproduzem a lógica de leitura e atualização do saldo, incluindo a concorrência entre duas operações, sem realizar chamadas ao endpoint da aplicação ou operações reais no banco de dados. Dessa forma, os resultados demonstram o efeito esperado da alteração da estratégia de atualização, não constituindo testes de integração com o MySQL.
 
 ---
 
@@ -457,6 +636,8 @@ Resumo dos Testes: 7/7 aprovados com sucesso (100%)
 
 As implementações demonstradas nesta etapa comprovam a passagem direta dos conceitos abstratos da modelagem de ameaças e decisões arquiteturais para a camada de código:
 
-1. **Defesa em Múltiplas Camadas (Defense in Depth):** As práticas cobriram desde a geração criptográfica na camada de dados e transporte (CSPRNG e Sessões) até o bloqueio transacional (IDOR), controle de acesso rigoroso (RBAC centralizado) e resiliência contra ataques automatizados (Anti-Brute-Force/Lockout).
+1. **Defesa em Múltiplas Camadas (Defense in Depth):** As práticas cobriram desde a geração criptográfica na camada de dados e transporte (CSPRNG e Sessões) até o bloqueio de condições de corrida em operações financeiras da carteira digital (atualização atômica do saldo), controle de acesso rigoroso (IDOR e RBAC centralizado) e resiliência contra ataques automatizados (Anti-Brute-Force/Lockout).
+
 2. **Semântica e Rastreabilidade de Erros:** O sistema abandonou falhas silenciosas ou redirecionamentos ambíguos, adotando códigos de status HTTP corretos (**403 Forbidden** para acessos negados e **429 Too Many Requests** para excesso de requisições), alimentando simultaneamente a trilha de auditoria para fins periciais.
+
 3. **Encaminhamento para a Etapa 5:** O código e as práticas implementadas servirão como alvos diretos para a **Etapa 5 (Verificação de Vulnerabilidades)**, onde ferramentas automatizadas de análise de segurança (SAST/DAST) serão executadas para atestar a neutralização das falhas catalogadas.
