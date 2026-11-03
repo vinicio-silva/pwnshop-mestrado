@@ -24,6 +24,8 @@ A atividade utiliza o **OWASP ZAP (Zed Attack Proxy)** para analisar as requisi�
 
 A análise será realizada em ambiente local e controlado, respeitando os limites de autorização estabelecidos para a atividade. Os resultados serão documentados por meio de evidências da execução, análise de até três achados relevantes e propostas de correção fundamentadas em boas práticas de desenvolvimento seguro, referências OWASP e CWE.
 
+---
+
 ### 1. Verificação de Vulnerabilidades
 
 **Sistema testado:** PwnShop  
@@ -60,7 +62,7 @@ Esta seção apresenta as evidências coletadas durante a execução da ferramen
 
 A imagem apresenta o resultado geral da varredura realizada na aplicação, na qual foram identificados 11 alertas de segurança. Esses resultados foram utilizados como base para a seleção dos três achados analisados nesta etapa.
 
-**Figura 2 – Alerta de ausência do cabeçalho Content Security Policy (CSP)**
+**A01 – Alerta de ausência do cabeçalho Content Security Policy (CSP)**
 ![Ausência de cabeçalho CSP](images/evidencias/etapa-5/02-csp-header-not-set.png)
 
 A ferramenta OWASP ZAP identificou a ausência do cabeçalho HTTP `Content-Security-Policy` na resposta da aplicação, utilizando análise passiva. O alerta foi identificado na URL `/category/all`, com classificação de risco médio e confiança alta.
@@ -69,7 +71,7 @@ A ausência dessa política reduz a capacidade do navegador de restringir as ori
 
 Como correção, recomenda-se configurar uma política CSP adequada à aplicação, definindo explicitamente as origens permitidas para carregamento de scripts, estilos, imagens e demais recursos.
 
-**Figura 3 – Alerta de ausência de proteção contra Clickjacking**
+**A02 – Alerta de ausência de proteção contra Clickjacking**
 ![Ausência de proteção contra Clickjacking](images/evidencias/etapa-5/03-anti-clickjacking-header.png)
 
 A ferramenta OWASP ZAP identificou a ausência de mecanismos de proteção contra ataques de Clickjacking em diferentes páginas da aplicação, incluindo a página inicial (`/`), páginas de categorias e a página de login. O alerta apresentou classificação de risco médio e confiança média.
@@ -78,7 +80,7 @@ Essa configuração permite que a aplicação possa ser incorporada em páginas 
 
 Como correção, recomenda-se configurar o cabeçalho HTTP `X-Frame-Options`, utilizando valores como `SAMEORIGIN` ou `DENY`, conforme a necessidade da aplicação. Alternativamente, pode-se utilizar a diretiva `frame-ancestors` do cabeçalho `Content-Security-Policy`.
 
-**Figura 4 – Alerta de ausência do cabeçalho X-Content-Type-Options**
+**A03 – Alerta de ausência do cabeçalho X-Content-Type-Options**
 ![Ausência de cabeçalho](images/evidencias/etapa-5/04-x-content-type-options.png)
 
 A ferramenta OWASP ZAP identificou a ausência do cabeçalho HTTP `X-Content-Type-Options` em diferentes páginas da aplicação, incluindo páginas de categorias de produtos e a página de login. O alerta foi identificado por meio de análise passiva.
