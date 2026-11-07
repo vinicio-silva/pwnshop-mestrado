@@ -40,7 +40,7 @@ O desenho abaixo reflete o **estado-alvo** da arquitetura segura da plataforma. 
 
 ## 18.1 Requisitos de Segurança
 
-A partir dos riscos prioritários selecionados pelos responsáveis, foram formalizados **seis requisitos de segurança específicos e verificáveis**:
+A partir dos riscos prioritários selecionados pelos responsáveis, foram formalizados **nove requisitos de segurança específicos e verificáveis**, distribuídos em três requisitos por integrante do grupo:
 
 | ID | Eixo / Responsável | Risco de Origem | Requisito de Segurança | Critério de Verificação |
 | :--- | :--- | :--- | :--- | :--- |
@@ -76,7 +76,7 @@ Para situar as fraquezas analisadas em catálogos formais de segurança da infor
 
 ## 18.3 Diagrama da Arquitetura Segura
 
-O diagrama a seguir sintetiza a organização estrutural do **PwnShop** no estado-alvo, posicionando com clareza os controles de segurança de **AppSec** (validação de vitrines, consultas parametrizadas, storage seguro de arquivos) e os controles de **DevSecOps e Autenticação** (serviço de autenticação forte com rate limit no OTP, sessões protegidas por chave de 256 bits e middleware centralizado de RBAC).
+O diagrama a seguir sintetiza a organização estrutural do **PwnShop** no estado-alvo e representa os nove requisitos dos três eixos: **AppSec** (RS01–RS03), **DevSecOps e Autenticação** (RS04–RS06) e **Governança, Finanças & AI Security** (RS07–RS09), incluindo operações transacionais da carteira, auditoria e autorização de faturas.
 
 Conforme definido na estratégia de governança da Etapa 2, o gateway vulnerável **VulnBank** foi descontinuado da arquitetura (*Evitar*), substituído por um processador homologado **PCI-DSS Level 1** para recarga da carteira com webhooks autenticados via HMAC (*Compartilhar*).
 
@@ -106,9 +106,9 @@ flowchart TB
     Vitrine["Vitrines do Vendedor\nSomente CSS / JSON Schema\nSem ejs.render dinamico (RS01)"]:::control
     DAL["Camada de Acesso a Dados\nPrepared Statements mysql2 (RS02)"]:::control
     Upload["Storage de Uploads\nMagic bytes + basename\nDiretorio noexec (RS03)"]:::control
+    Wallet["Servico de Carteira\nTransacoes ACID + idempotencia (R05 / RS07)"]:::control
     Audit["Logs e Monitoramento\nAudit Log append-only (R08 / RS08)"]:::datastore
-    Wallet["Serviço de Carteira\nTransações ACID + Idempotência (R05 / RS07)"]:::control
-    Invoice["Serviço de Faturas\nAutorização por usuário (R11 / RS09)"]:::control
+    Invoice["Servico de Faturas\nAutorizacao por usuario (R11 / RS09)"]:::control
   end
 
   DB[("Banco MySQL")]:::datastore
@@ -136,10 +136,10 @@ flowchart TB
   DAL --> Audit
   Upload --> Audit
   Authz --> Wallet
-  Wallet -->|"Transação ACID + idempotência"| DB
+  Wallet -->|"Transacao ACID + idempotencia"| DB
   Wallet -->|"Eventos financeiros"| Audit
   Authz --> Invoice
-  Invoice -->|"Somente após autorização"| DB
+  Invoice -->|"Somente apos autorizacao"| DB
   Invoice -->|"Acesso a fatura"| Audit
   UI --> Groq
   UI --> Pay
@@ -156,7 +156,9 @@ flowchart TB
 | **Storage de Uploads** | Inspeção de magic bytes, sanitização com `path.basename` e volume `noexec` | R06 / RS03 | AppSec (Victor) |
 | **Serviço de Autenticação** | OTP de 6 dígitos com CSPRNG, rate limiting (3 tentativas), lockout de 15 min e sessão forte de 256 bits | R01, R02 / RS04, RS05 | DevSecOps (Vinicio) |
 | **Middleware RBAC** | Interceptação centralizada de rotas `/admin/*` com negação por padrão | R19 / RS06 | DevSecOps (Vinicio) |
-| **Audit Log** | Registro estruturado e imutável de falhas de autenticação, acessos negados e uploads rejeitados | R08 | Governança (Alessandro) |
+| **Serviço de Carteira** | Transações ACID com controle de concorrência e idempotência | R05 / RS07 | Governança, Finanças & AI Security (Alessandro) |
+| **Audit Log** | Registro estruturado, íntegro e append-only de eventos críticos | R08 / RS08 | Governança, Finanças & AI Security (Alessandro) |
+| **Serviço de Faturas** | Verificação de autorização no backend antes de recuperar ou disponibilizar faturas | R11 / RS09 | Governança, Finanças & AI Security (Alessandro) |
 | **Gateway PCI-DSS** | Substitui o VulnBank; recarga da carteira via webhooks assinados criptograficamente com HMAC | Estratégia Evitar/Compartilhar | Governança (Alessandro) |
 
 > **Arquivos do Diagrama:** O código-fonte está disponível em [`docs/images/etapa3_arquitetura_segura.mmd`](images/etapa3_arquitetura_segura.mmd) e a imagem vetorial renderizada em [`docs/images/etapa3_arquitetura_segura.svg`](images/etapa3_arquitetura_segura.svg).

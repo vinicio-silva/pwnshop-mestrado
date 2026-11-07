@@ -41,7 +41,7 @@ Os registros devem permitir a correlação dos eventos sem armazenar informaçõ
 
 | Campo | Descrição |
 |---|---|
-| Risco observado | Força bruta na autenticação |
+| Risco observado | **R01** — Bypass de 2FA e sequestro de contas legítimas por força bruta em OTP |
 | Fonte de dados | Logs de autenticação, contendo usuário, endereço IP, horário e resultado da tentativa |
 | Condição de alerta | Identificação de 5 ou mais tentativas malsucedidas de autenticação para a mesma conta em um intervalo de 5 minutos |
 | Resposta inicial | Gerar alerta para a equipe responsável, registrar o endereço IP de origem e aplicar limitação temporária de novas tentativas, conforme a política de segurança |
@@ -50,7 +50,7 @@ Os registros devem permitir a correlação dos eventos sem armazenar informaçõ
 
 | Campo | Descrição |
 |---|---|
-| Risco observado | IDOR (Insecure Direct Object Reference) e acesso não autorizado a pedidos ou faturas |
+| Risco observado | **R11** — Exposição de faturas e dados pessoais por IDOR (Insecure Direct Object Reference), com acesso não autorizado a pedidos ou faturas de outros usuários |
 | Fonte de dados | Logs de requisições e eventos de autorização, contendo usuário autenticado, recurso solicitado e resultado da verificação de acesso |
 | Condição de alerta | Identificação de 3 ou mais tentativas de acesso negado a recursos pertencentes a outros usuários, em um intervalo de 5 minutos |
 | Resposta inicial | Gerar alerta de possível tentativa de exploração de IDOR, registrar as requisições envolvidas e encaminhar o evento para análise da equipe de segurança |
@@ -59,10 +59,10 @@ Os registros devem permitir a correlação dos eventos sem armazenar informaçõ
 
 | Campo | Descrição |
 |---|---|
-| Risco observado | Race Condition em operações de carteira e possível manipulação de saldo |
-| Fonte de dados | Logs de movimentações financeiras, contendo usuário, valor, identificador da operação, horário e resultado do processamento |
-| Condição de alerta | Identificação de múltiplas operações de débito ou crédito para a mesma carteira em um intervalo muito curto, especialmente quando associadas a operações duplicadas ou inconsistências no saldo |
-| Resposta inicial | Gerar alerta, preservar os registros das operações envolvidas e encaminhar o caso para análise. Se houver indícios de inconsistência financeira, recomendar a suspensão temporária de novas movimentações até a investigação |
+| Risco observado | **R05** — Manipulação ou multiplicação indevida do saldo da carteira por condição de corrida (Race Condition) |
+| Fonte de dados | Logs de movimentações financeiras e histórico de transações, contendo identificador da carteira e da operação (ou chave de idempotência), valor, horário UTC, resultado do processamento e saldo após a operação |
+| Condição de alerta | Gerar alerta se a mesma operação ou chave de idempotência resultar em mais de um débito ou crédito confirmado para a mesma carteira, ou se, após uma movimentação confirmada, o saldo registrado divergir do saldo calculado a partir do histórico de transações. Correlacionar operações da mesma carteira ocorridas na mesma janela de 1 minuto para investigar possíveis concorrências |
+| Resposta inicial | Gerar alerta, preservar os registros das operações envolvidas e encaminhar o caso para triagem da equipe responsável. O alerta, por si só, não confirma fraude. Se a triagem confirmar uma inconsistência financeira, aplicar a medida prevista na política de segurança, como suspender temporariamente novas movimentações da carteira enquanto o caso é investigado |
 
 ## 4. Procedimento após a geração de um alerta
 

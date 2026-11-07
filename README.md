@@ -26,7 +26,7 @@ Conforme as diretrizes oficiais do trabalho da disciplina (detalhadas em [docs/e
 | **Etapa 3** | **Projeto de uma Arquitetura Segura** | Concluída | 📄 **[docs/etapa-3-arquitetura-segura.md](docs/etapa-3-arquitetura-segura.md)** |
 | **Etapa 4** | **Código Seguro e Testes de Segurança** | Concluída | 📄 **[docs/etapa-4-codigo-seguro.md](docs/etapa-4-codigo-seguro.md)** |
 | **Etapa 5** | Verificação de Vulnerabilidades | Concluída | 📄 **[docs/etapa-5-verificacao-vulnerabilidades.md](docs/etapa-5-verificacao-vulnerabilidades.md)** |
-| **Etapa 6** | Monitoramento e Detecção de Intrusões | Planejada | `docs/etapa-6-monitoramento-deteccao.md` *(em breve)* |
+| **Etapa 6** | Monitoramento e Detecção de Intrusões | Concluída | 📄 **[docs/roteiros/etapa-6-deteccao-de-intrusoes.md](docs/roteiros/etapa-6-deteccao-de-intrusoes.md)** |
 | **Etapa 7** | DevSecOps e Vídeo Final | Planejada | `docs/etapa-7-devsecops-e-video.md` *(em breve)* |
 
 ---

@@ -700,7 +700,7 @@ app.post('/login', loginLimiter, (req, res) => {
             return res.render('login', { error: 'Database error: ' + err.sqlMessage, username, next: next || '' });
         }
         if (!results.length) {
-            auditLog(null, 'LOGIN_FAILED', `username: ${username} | password: ${password}`, req);
+            auditLog(null, 'LOGIN_FAILED', `username: ${username} | reason: invalid credentials`, req);
             return res.render('login', { error: 'Invalid credentials', username, next: next || '' });
         }
 
@@ -710,7 +710,7 @@ app.post('/login', loginLimiter, (req, res) => {
         bcrypt.compare(password, user.password, (bcryptErr, match) => {
             if (bcryptErr || !match) {
 
-                auditLog(null, 'LOGIN_FAILED', `username: ${username} | password: ${password}`, req);
+                auditLog(null, 'LOGIN_FAILED', `username: ${username} | reason: invalid credentials`, req);
                 return res.render('login', { error: 'Invalid credentials', username, next: next || '' });
             }
 
@@ -817,7 +817,7 @@ app.post('/verify-otp', (req, res) => {
         (err, results) => {
             if (err || !results.length) {
                 const failRecord = recordOtpFailure(lockoutKey);
-                auditLog(userId, 'OTP_FAILED', `user_id: ${userId} | submitted: ${otp} | failedAttempts: ${failRecord.count}`, req);
+                auditLog(userId, 'OTP_FAILED', `user_id: ${userId} | failedAttempts: ${failRecord.count}`, req);
 
                 if (failRecord.lockedUntil) {
                     auditLog(userId, 'OTP_LOCKOUT_TRIGGERED', `Lockout triggered for user_id: ${userId} after 3 failed attempts`, req);
@@ -867,12 +867,12 @@ app.post('/admin/login', adminLoginLimiter, (req, res) => {
             return res.render('admin-login', { error: 'Database error: ' + err.sqlMessage });
         }
         if (!results.length) {
-            auditLog(null, 'ADMIN_LOGIN_FAILED', `username: ${username} | password: ${password}`, req);
+            auditLog(null, 'ADMIN_LOGIN_FAILED', `username: ${username} | reason: invalid credentials`, req);
             return res.render('admin-login', { error: 'Invalid admin credentials' });
         }
         bcrypt.compare(password, results[0].password, (bcryptErr, match) => {
             if (bcryptErr || !match) {
-                auditLog(null, 'ADMIN_LOGIN_FAILED', `username: ${username} | password: ${password}`, req);
+                auditLog(null, 'ADMIN_LOGIN_FAILED', `username: ${username} | reason: invalid credentials`, req);
                 return res.render('admin-login', { error: 'Invalid admin credentials' });
             }
 

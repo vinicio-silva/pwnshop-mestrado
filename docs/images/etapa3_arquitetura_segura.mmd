@@ -18,7 +18,9 @@ flowchart TB
     Vitrine["Vitrines do Vendedor\nSomente CSS / JSON Schema\nSem ejs.render dinamico (RS01)"]:::control
     DAL["Camada de Acesso a Dados\nPrepared Statements mysql2 (RS02)"]:::control
     Upload["Storage de Uploads\nMagic bytes + basename\nDiretorio noexec (RS03)"]:::control
-    Audit["Logs e Monitoramento\nAudit Log append-only"]:::datastore
+    Wallet["Servico de Carteira\nTransacoes ACID + idempotencia (R05 / RS07)"]:::control
+    Audit["Logs e Monitoramento\nAudit Log append-only (R08 / RS08)"]:::datastore
+    Invoice["Servico de Faturas\nAutorizacao por usuario (R11 / RS09)"]:::control
   end
 
   DB[("Banco MySQL")]:::datastore
@@ -45,5 +47,11 @@ flowchart TB
   Authz --> Audit
   DAL --> Audit
   Upload --> Audit
+  Authz --> Wallet
+  Wallet -->|"Transacao ACID + idempotencia"| DB
+  Wallet -->|"Eventos financeiros"| Audit
+  Authz --> Invoice
+  Invoice -->|"Somente apos autorizacao"| DB
+  Invoice -->|"Acesso a fatura"| Audit
   UI --> Groq
   UI --> Pay

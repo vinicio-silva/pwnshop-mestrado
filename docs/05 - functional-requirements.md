@@ -1,4 +1,4 @@
-01 - Requiritos Funcionais:
+01 - Requisitos Funcionais:
 ---------------------------
 
 | ID   | Requisito funcional                                                                                         | Ator                |
