@@ -60,21 +60,21 @@ Cada prática é documentada rigorosamente com base no padrão da disciplina:
 
 * **TS01 — Acesso Autorizado:**
   O usuário "Alessandro" criou um pedido e, ao acessar seu perfil, o registro aparece em "My Orders":
-  ![My Orders](images/tests/RS09/image.png)
+  ![My Orders](evidencias/etapa-4/RS09/image.png)
 
   Ao clicar em "View Details", a aplicação exibe os detalhes do pedido associado ao identificador `24` na rota `/order/24`:
-  ![Order Details](images/tests/RS09/image-1.png)
+  ![Order Details](evidencias/etapa-4/RS09/image-1.png)
 
 * **TS02 — Tentativa de Acesso Indevido (IDOR):**
   Em outra janela, realizou-se o login com o usuário "João Carlos", que não possui nenhum pedido cadastrado:
-  ![User João Carlos](images/tests/RS09/image-2.png)
+  ![User João Carlos](evidencias/etapa-4/RS09/image-2.png)
 
   Para reproduzir a falha de IDOR, o usuário "João Carlos" navega diretamente para o pedido `24` pertencente a outro cliente (`http://localhost:3000/order/24`):
-  ![Acesso direto ao ID 24](images/tests/RS09/image-3.png)
+  ![Acesso direto ao ID 24](evidencias/etapa-4/RS09/image-3.png)
 
   Na aplicação vulnerável, o sistema exibia os dados confidenciais do pedido alheio com código **HTTP 200 OK**:
-  ![Vazamento de Pedido](images/tests/RS09/image-4.png)
-  ![Status 200 Vulnerável](images/tests/RS09/image-5.png)
+  ![Vazamento de Pedido](evidencias/etapa-4/RS09/image-4.png)
+  ![Status 200 Vulnerável](evidencias/etapa-4/RS09/image-5.png)
 
 #### Fase 2 — Implementação Segura
 
@@ -122,12 +122,12 @@ app.get('/order/:id', (req, res) => {
 #### Fase 3 — Aplicação (Após a Correção)
 
 * **TS01 — Acesso Autorizado:**
-![Acesso autorizado após correção](images/tests/RS09/acesso_autorizado.png)
+![Acesso autorizado após correção](evidencias/etapa-4/RS09/acesso_autorizado.png)
 Após aplicar a correção, o cliente que é dono do pedido continua acessando normalmente seu pedido.
 
 * **TS02 — Tentativa de Acesso Indevido (IDOR):**
-![Acesso negado após correção](images/tests/RS09/acesso_negado.png)
-![Status 403](images/tests/RS09/acesso_negado_status.png)
+![Acesso negado após correção](evidencias/etapa-4/RS09/acesso_negado.png)
+![Status 403](evidencias/etapa-4/RS09/acesso_negado_status.png)
 
 Após a correção, ao tentar acessar o pedido de outro cliente, a aplicação retorna o código HTTP 403 Forbidden e redireciona o usuário para uma página específica de erro. 
 

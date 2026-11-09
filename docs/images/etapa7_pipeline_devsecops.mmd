@@ -1,0 +1,53 @@
+---
+config:
+  theme: base
+  themeVariables:
+    background: "#ffffff"
+    primaryColor: "#eaf2ff"
+    primaryTextColor: "#172b4a"
+    primaryBorderColor: "#356ac3"
+    lineColor: "#334155"
+    textColor: "#172033"
+    edgeLabelBackground: "#ffffff"
+    fontFamily: "Arial, Helvetica, sans-serif"
+    fontSize: "17px"
+  flowchart:
+    nodeSpacing: 70
+    rankSpacing: 80
+    diagramPadding: 32
+    padding: 24
+    wrappingWidth: 240
+    minNodeWidth: 180
+---
+flowchart TD
+    Start([Mudança proposta]) --> Plan["1. Planejamento<br/>STRIDE, casos de abuso e riscos"]
+    Plan --> Design["2. Requisitos e arquitetura<br/>Requisitos verificáveis e decisões"]
+    Design --> Code["3. Implementação segura<br/>Controles, revisão e gestão de segredos"]
+    Code --> Tests["4. Testes automatizados<br/>Testes funcionais e de segurança"]
+    Tests --> G1{"Testes passaram?"}
+    G1 --> SAST["5. Análise de código e dependências<br/>SAST, SCA e busca de segredos"]
+    G1 --> FixTests["BLOQUEIO<br/>Corrigir a implementação<br/>e repetir os testes"]
+    FixTests -.-> Code
+    SAST --> G2{"Sem segredos e sem achados críticos pendentes?"}
+    G2 --> DAST["6. Verificação dinâmica<br/>DAST ou pentest autorizado"]
+    G2 --> FixSAST["BLOQUEIO<br/>Corrigir ou tratar os achados<br/>e repetir a análise"]
+    FixSAST -.-> SAST
+    DAST --> G3{"Achados críticos analisados e tratados?"}
+    G3 --> Deploy["7. Build e implantação<br/>Artefato aprovado em ambiente controlado"]
+    G3 --> FixDAST["BLOQUEIO<br/>Corrigir ou mitigar<br/>e repetir a verificação"]
+    FixDAST -.-> Code
+    Deploy --> G4{"Testes pós-implantação e configuração segura aprovados?"}
+    G4 --> Monitor["8. Monitoramento e resposta<br/>Alertas, triagem e tratamento"]
+    G4 --> FixDeploy["BLOQUEIO<br/>Corrigir configuração<br/>e revalidar"]
+    FixDeploy -.-> Deploy
+    Monitor -.-> Plan
+
+    classDef process fill:#eaf2ff,stroke:#356ac3,color:#152b4a,stroke-width:1.5px
+    classDef gate fill:#fff4d6,stroke:#c58a00,color:#493400,stroke-width:1.5px
+    classDef blocked fill:#fde8e7,stroke:#c43d35,color:#5c1713,stroke-width:1.5px
+    classDef operation fill:#e7f6ed,stroke:#318451,color:#153c25,stroke-width:1.5px
+    class Start,Plan,Design,Code,Tests,SAST,DAST,Deploy process
+    class G1,G2,G3,G4 gate
+    class FixTests,FixSAST,FixDAST,FixDeploy blocked
+    class Monitor operation
+    linkStyle default stroke:#334155,stroke-width:3px,color:#172033
