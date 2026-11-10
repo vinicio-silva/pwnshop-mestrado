@@ -27,20 +27,21 @@ Conforme as diretrizes oficiais do trabalho da disciplina (detalhadas em [docs/e
 | **Etapa 4** | **Código Seguro e Testes de Segurança** | Concluída | 📄 **[docs/etapa-4-codigo-seguro.md](docs/etapa-4-codigo-seguro.md)** |
 | **Etapa 5** | Verificação de Vulnerabilidades | Concluída | 📄 **[docs/etapa-5-verificacao-vulnerabilidades.md](docs/etapa-5-verificacao-vulnerabilidades.md)** |
 | **Etapa 6** | Monitoramento e Detecção de Intrusões | Concluída | 📄 **[docs/roteiros/etapa-6-deteccao-de-intrusoes.md](docs/roteiros/etapa-6-deteccao-de-intrusoes.md)** |
-| **Etapa 7** | DevSecOps e Vídeo Final | Planejada | `docs/etapa-7-devsecops-e-video.md` *(em breve)* |
+| **Etapa 7** | DevSecOps e Vídeo Final | Em andamento | `docs/etapa-7-devsecops-e-video.md` *(em breve)* |
 
 ---
 
 ## 📚 Documentação Técnica Complementar
 
-Para aprofundamento arquitetural e conceitual, a pasta [`docs/`](docs/) contém estudos detalhados:
+Para aprofundamento arquitetural e conceitual, a pasta [`docs/complementar/`](docs/complementar/) reúne estes estudos:
 
-1. **[00-system-overview.md](docs/00-system-overview.md):** Visão do Dono do Produto, personas, jornada do usuário, fluxo de checkout e visão em camadas.
-2. **[01-dfd.md](docs/01-dfd.md):** Diagramas de Fluxo de Dados (DFD Nível 0 e Nível 1) e mapeamento de fronteiras de confiança.
-3. **[02-threat-modeling-stride.md](docs/02-threat-modeling-stride.md):** Análise detalhada das 20 ameaças identificadas pelo framework STRIDE.
-4. **[03-misuse-cases.md](docs/03-misuse-cases.md):** Especificação completa de Casos de Abuso e diagramas de sequência de ataques.
-5. **[04-glossary-and-theory.md](docs/04-glossary-and-theory.md):** Dicionário de conceitos, siglas e metodologias (STRIDE, DREAD, CVSS, RCE, SSTI, IDOR, etc.).
-6. **[Galeria de Diagramas Vetoriais](docs/images/):** Diagramas arquiteturais renderizados em formato SVG de alta resolução.
+1. **[00-product-overview-and-features.md](docs/complementar/00-product-overview-and-features.md):** Visão do produto, personas, funcionalidades, ativos críticos e arquitetura da solução.
+2. **[01-system-overview-and-dfd.md](docs/complementar/01-system-overview-and-dfd.md):** Visão do sistema, Diagramas de Fluxo de Dados (DFD Nível 0 e Nível 1) e fronteiras de confiança.
+3. **[02-stride-threat-model.md](docs/complementar/02-stride-threat-model.md):** Modelagem de ameaças do PwnShop com o framework STRIDE.
+4. **[03-abuse-cases.md](docs/complementar/03-abuse-cases.md):** Casos de abuso e diagramas de sequência de ataques.
+5. **[04-glossary-and-theory.md](docs/complementar/04-glossary-and-theory.md):** Glossário de conceitos, siglas e metodologias de segurança.
+6. **[05 - functional-requirements.md](<docs/complementar/05 - functional-requirements.md>):** Requisitos funcionais do sistema.
+7. **[Galeria de diagramas](docs/images/):** Diagramas do sistema e da arquitetura segura em formatos editáveis e de imagem.
 
 ---
 

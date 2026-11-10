@@ -20,7 +20,7 @@ Os **Casos de Abuso (*Abuse Cases / Misuse Cases*)** representam o comportamento
 
 O diagrama a seguir sintetiza o mapeamento entre atores legítimos, atores antagônicos, casos de uso ameaçados e os controles defensivos necessários.
 
-![Diagrama Geral de Casos de Abuso](images/03_misuse_case_diagram.svg)
+![Diagrama Geral de Casos de Abuso](../images/03_misuse_case_diagram.svg)
 
 <details>
 <summary><b>Ver código-fonte Mermaid do diagrama</b></summary>
@@ -416,7 +416,7 @@ Para ilustrar a dinâmica temporal dos ataques mais sofisticados, apresentamos o
 
 ### 4.1 Encadeamento 1: Da Exposição de Debug ao Sequestro de Sessão (Account Takeover)
 
-![Sequência de Account Takeover via Segredo Exposto](images/03_seq_account_takeover.svg)
+![Sequência de Account Takeover via Segredo Exposto](../images/03_seq_account_takeover.svg)
 
 <details>
 <summary><b>Ver código-fonte Mermaid do diagrama</b></summary>
@@ -450,7 +450,7 @@ sequenceDiagram
 
 ### 4.2 Encadeamento 2: Do Preview do Vendedor à Execução Remota de Código (RCE)
 
-![Sequência de Exploração RCE via SSTI no EJS](images/03_seq_rce_ssti.svg)
+![Sequência de Exploração RCE via SSTI no EJS](../images/03_seq_rce_ssti.svg)
 
 <details>
 <summary><b>Ver código-fonte Mermaid do diagrama</b></summary>

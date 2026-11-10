@@ -21,7 +21,7 @@ O **PwnShop** é uma plataforma moderna de comércio eletrônico no modelo *Mult
 
 ## 2. Personas e Papéis de Usuário (User Roles)
 
-![Personas e Papéis de Usuário](images/00_personas.svg)
+![Personas e Papéis de Usuário](../images/00_personas.svg)
 
 <details>
 <summary><b>Ver código-fonte Mermaid do diagrama</b></summary>
@@ -87,7 +87,7 @@ Abaixo estão descritas as regras de negócio e o funcionamento de cada módulo 
 
 ### 3.1 Módulo de Onboarding e Autenticação
 
-![Sequência de Onboarding e Autenticação 2FA](images/00_onboarding_sequence.svg)
+![Sequência de Onboarding e Autenticação 2FA](../images/00_onboarding_sequence.svg)
 
 <details>
 <summary><b>Ver código-fonte Mermaid do diagrama</b></summary>
@@ -136,7 +136,7 @@ sequenceDiagram
 
 O sistema de checkout suporta dois métodos de liquidação financeira:
 
-![Fluxo de Checkout e Pagamento](images/00_checkout_flowchart.svg)
+![Fluxo de Checkout e Pagamento](../images/00_checkout_flowchart.svg)
 
 <details>
 <summary><b>Ver código-fonte Mermaid do diagrama</b></summary>
@@ -209,7 +209,7 @@ Do ponto de vista do Dono do Software (*Owner*), o sucesso comercial da platafor
 
 A plataforma adota uma arquitetura em camadas estruturada em microsserviços conteinerizados via Docker:
 
-![Arquitetura da Solução em Camadas](images/00_architecture_layers.svg)
+![Arquitetura da Solução em Camadas](../images/00_architecture_layers.svg)
 
 <details>
 <summary><b>Ver código-fonte Mermaid do diagrama</b></summary>

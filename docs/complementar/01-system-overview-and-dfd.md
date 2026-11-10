@@ -31,7 +31,7 @@ Para a modelagem formal de ameaças, identificam-se as seguintes fronteiras de c
 
 O Diagrama de Nível 0 ilustra a aplicação como um único processo central interagindo com entidades externas e fronteiras de confiança.
 
-![DFD Nível 0 - Diagrama de Contexto](images/01_dfd_level_0.svg)
+![DFD Nível 0 - Diagrama de Contexto](../images/01_dfd_level_0.svg)
 
 <details>
 <summary><b>Ver código-fonte Mermaid do diagrama</b></summary>
@@ -85,7 +85,7 @@ flowchart TD
 
 No Nível 1, o processo central `P0` é decomposto em subsistemas e manipuladores de rotas, expondo os canais internos onde os dados transitam.
 
-![DFD Nível 1 - Decomposição em Processos e Armazenamento](images/01_dfd_level_1.svg)
+![DFD Nível 1 - Decomposição em Processos e Armazenamento](../images/01_dfd_level_1.svg)
 
 <details>
 <summary><b>Ver código-fonte Mermaid do diagrama</b></summary>
