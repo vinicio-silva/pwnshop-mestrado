@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1168 530" width="1168" height="530">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#B91C1C"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+    <style>
+      .t-sans { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+      .t-mono { font-family: 'Cascadia Code', 'Consolas', monospace; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1168" height="530" fill="#FFFFFF"/>
+
+  <!-- Rotulo de Faixa 1 -->
+  <text x="30" y="28" class="t-mono" font-size="11" font-weight="600" fill="#1D4ED8">FAIXA 1 · SHIFT-LEFT (PLANEJAMENTO, ARQUITETURA, CÓDIGO E TESTES)</text>
+
+  <!-- Step 1 -->
+  <rect x="30" y="48" width="176" height="72" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="42" y="70" class="t-sans" font-size="13" font-weight="600" fill="#0F172A">1. Planejamento</text>
+  <text x="42" y="89" class="t-sans" font-size="11" fill="#334155">STRIDE, casos de abuso</text>
+  <text x="42" y="104" class="t-sans" font-size="11" fill="#334155">e matriz de riscos R01–R20</text>
+
+  <!-- Step 2 -->
+  <rect x="234" y="48" width="176" height="72" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="246" y="70" class="t-sans" font-size="13" font-weight="600" fill="#0F172A">2. Arquitetura Segura</text>
+  <text x="246" y="89" class="t-sans" font-size="11" fill="#334155">Requisitos RS01–RS09</text>
+  <text x="246" y="104" class="t-sans" font-size="11" fill="#334155">e decisões D01–D09</text>
+
+  <!-- Step 3 -->
+  <rect x="438" y="48" width="176" height="72" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="450" y="70" class="t-sans" font-size="13" font-weight="600" fill="#0F172A">3. Código Seguro</text>
+  <text x="450" y="89" class="t-sans" font-size="11" fill="#334155">Implementação, revisão e</text>
+  <text x="450" y="104" class="t-sans" font-size="11" fill="#334155">zero segredos no código</text>
+
+  <!-- Step 4 -->
+  <rect x="642" y="48" width="176" height="72" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="654" y="70" class="t-sans" font-size="13" font-weight="600" fill="#0F172A">4. Testes Automatizados</text>
+  <text x="654" y="89" class="t-sans" font-size="11" fill="#334155">Casos válidos e abusivos</text>
+  <text x="654" y="104" class="t-sans" font-size="11" fill="#334155">antes do código (TS01–TS10)</text>
+
+  <!-- Gate 1 -->
+  <polygon points="852,84 942,40 1032,84 942,128" fill="#FFFBEB" stroke="#B45309" stroke-width="1.75"/>
+  <text x="942" y="80" text-anchor="middle" class="t-sans" font-size="12" font-weight="600" fill="#78350F">Gate 1</text>
+  <text x="942" y="96" text-anchor="middle" class="t-sans" font-size="11" fill="#78350F">Testes passaram?</text>
+
+  <!-- Block 1 -->
+  <rect x="838" y="158" width="208" height="46" rx="7" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.5"/>
+  <text x="942" y="177" text-anchor="middle" class="t-sans" font-size="12" font-weight="600" fill="#991B1B">BLOQUEIO DE INTEGRAÇÃO</text>
+  <text x="942" y="193" text-anchor="middle" class="t-sans" font-size="11" fill="#7F1D1D">Corrigir código e repetir testes</text>
+
+  <!-- Setas Faixa 1 -->
+  <line x1="206" y1="84" x2="234" y2="84" stroke="#334155" stroke-width="1.75" marker-end="url(#arr)"/>
+  <line x1="410" y1="84" x2="438" y2="84" stroke="#334155" stroke-width="1.75" marker-end="url(#arr)"/>
+  <line x1="614" y1="84" x2="642" y2="84" stroke="#334155" stroke-width="1.75" marker-end="url(#arr)"/>
+  <line x1="818" y1="84" x2="852" y2="84" stroke="#334155" stroke-width="1.75" marker-end="url(#arr)"/>
+
+  <!-- Gate 1 -> Block 1 ("Nao") -->
+  <line x1="942" y1="128" x2="942" y2="158" stroke="#B91C1C" stroke-width="1.75" marker-end="url(#arr-red)"/>
+  <text x="952" y="147" class="t-sans" font-size="11" font-weight="600" fill="#B91C1C">Não</text>
+
+  <!-- Block 1 -> Step 3 (dashed rework) -->
+  <path d="M 838 181 L 526 181 L 526 120" fill="none" stroke="#B91C1C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr-red)"/>
+
+  <!-- Z-Bridge: Gate 1 ("Sim") -> Step 5 -->
+  <path d="M 1032 84 L 1118 84 L 1118 228 L 94 228 L 94 268" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)"/>
+  <rect x="1044" y="66" width="32" height="16" rx="3" fill="#ECFDF5"/>
+  <text x="1060" y="78" text-anchor="middle" class="t-sans" font-size="11" font-weight="600" fill="#047857">Sim</text>
+
+  <!-- Rotulo de Faixa 2 (deslocado para x=114 para nao cruzar a seta de entrada do Passo 5) -->
+  <text x="114" y="253" class="t-mono" font-size="11" font-weight="600" fill="#065F46">FAIXA 2 · VERIFICAÇÃO ESTÁTICA E DINÂMICA, IMPLANTAÇÃO E OPERAÇÃO CONTÍNUA</text>
+
+  <!-- Step 5: SAST & SCA -->
+  <rect x="30" y="268" width="128" height="70" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="42" y="290" class="t-sans" font-size="12.5" font-weight="600" fill="#0F172A">5. SAST &amp; SCA</text>
+  <text x="42" y="308" class="t-sans" font-size="11" fill="#334155">Análise estática,</text>
+  <text x="42" y="323" class="t-sans" font-size="11" fill="#334155">segredos e deps.</text>
+
+  <!-- Gate 2 -->
+  <polygon points="182,303 244,263 306,303 244,343" fill="#FFFBEB" stroke="#B45309" stroke-width="1.75"/>
+  <text x="244" y="299" text-anchor="middle" class="t-sans" font-size="11.5" font-weight="600" fill="#78350F">Gate 2</text>
+  <text x="244" y="314" text-anchor="middle" class="t-sans" font-size="10.5" fill="#78350F">Sem segredos?</text>
+
+  <!-- Step 6: DAST -->
+  <rect x="334" y="268" width="128" height="70" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="346" y="290" class="t-sans" font-size="12.5" font-weight="600" fill="#0F172A">6. DAST (ZAP)</text>
+  <text x="346" y="308" class="t-sans" font-size="11" fill="#334155">Varredura dinâmica</text>
+  <text x="346" y="323" class="t-sans" font-size="11" fill="#334155">ou pentest</text>
+
+  <!-- Gate 3 -->
+  <polygon points="486,303 548,263 610,303 548,343" fill="#FFFBEB" stroke="#B45309" stroke-width="1.75"/>
+  <text x="548" y="299" text-anchor="middle" class="t-sans" font-size="11.5" font-weight="600" fill="#78350F">Gate 3</text>
+  <text x="548" y="314" text-anchor="middle" class="t-sans" font-size="10.5" fill="#78350F">Críticos OK?</text>
+
+  <!-- Step 7: Build & Deploy -->
+  <rect x="638" y="268" width="128" height="70" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="650" y="290" class="t-sans" font-size="12.5" font-weight="600" fill="#0F172A">7. Implantação</text>
+  <text x="650" y="308" class="t-sans" font-size="11" fill="#334155">Build aprovado em</text>
+  <text x="650" y="323" class="t-sans" font-size="11" fill="#334155">ambiente seguro</text>
+
+  <!-- Gate 4 -->
+  <polygon points="790,303 852,263 914,303 852,343" fill="#FFFBEB" stroke="#B45309" stroke-width="1.75"/>
+  <text x="852" y="299" text-anchor="middle" class="t-sans" font-size="11.5" font-weight="600" fill="#78350F">Gate 4</text>
+  <text x="852" y="314" text-anchor="middle" class="t-sans" font-size="10.5" fill="#78350F">Pós-deploy OK?</text>
+
+  <!-- Step 8: Monitoramento e Resposta -->
+  <rect x="942" y="268" width="206" height="70" rx="8" fill="#ECFDF5" stroke="#047857" stroke-width="1.75"/>
+  <text x="954" y="290" class="t-sans" font-size="12.5" font-weight="600" fill="#065F46">8. Monitoramento e Resposta</text>
+  <text x="954" y="308" class="t-sans" font-size="11" fill="#064E3B">Logs audit_log, regras RD01–RD03,</text>
+  <text x="954" y="323" class="t-sans" font-size="11" fill="#064E3B">triagem, contenção e correção</text>
+
+  <!-- Setas Faixa 2 -->
+  <line x1="158" y1="303" x2="182" y2="303" stroke="#334155" stroke-width="1.75" marker-end="url(#arr)"/>
+  <line x1="306" y1="303" x2="334" y2="303" stroke="#334155" stroke-width="1.75" marker-end="url(#arr)"/>
+  <text x="319" y="294" text-anchor="middle" class="t-sans" font-size="10.5" font-weight="600" fill="#047857">Sim</text>
+
+  <line x1="462" y1="303" x2="486" y2="303" stroke="#334155" stroke-width="1.75" marker-end="url(#arr)"/>
+  <line x1="610" y1="303" x2="638" y2="303" stroke="#334155" stroke-width="1.75" marker-end="url(#arr)"/>
+  <text x="623" y="294" text-anchor="middle" class="t-sans" font-size="10.5" font-weight="600" fill="#047857">Sim</text>
+
+  <line x1="766" y1="303" x2="790" y2="303" stroke="#334155" stroke-width="1.75" marker-end="url(#arr)"/>
+  <line x1="914" y1="303" x2="942" y2="303" stroke="#334155" stroke-width="1.75" marker-end="url(#arr)"/>
+  <text x="927" y="294" text-anchor="middle" class="t-sans" font-size="10.5" font-weight="600" fill="#047857">Sim</text>
+
+  <!-- Bloqueios Faixa 2 -->
+  <rect x="172" y="368" width="144" height="44" rx="6" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.5"/>
+  <text x="244" y="387" text-anchor="middle" class="t-sans" font-size="11.5" font-weight="600" fill="#991B1B">BLOQUEIO</text>
+  <text x="244" y="402" text-anchor="middle" class="t-sans" font-size="10.5" fill="#7F1D1D">Tratar SAST/segredo</text>
+  <line x1="244" y1="343" x2="244" y2="368" stroke="#B91C1C" stroke-width="1.6" marker-end="url(#arr-red)"/>
+  <text x="254" y="358" class="t-sans" font-size="10.5" font-weight="600" fill="#B91C1C">Não</text>
+  <path d="M 172 390 L 94 390 L 94 338" fill="none" stroke="#B91C1C" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-red)"/>
+
+  <rect x="476" y="368" width="144" height="44" rx="6" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.5"/>
+  <text x="548" y="387" text-anchor="middle" class="t-sans" font-size="11.5" font-weight="600" fill="#991B1B">BLOQUEIO</text>
+  <text x="548" y="402" text-anchor="middle" class="t-sans" font-size="10.5" fill="#7F1D1D">Mitigar e revalidar DAST</text>
+  <line x1="548" y1="343" x2="548" y2="368" stroke="#B91C1C" stroke-width="1.6" marker-end="url(#arr-red)"/>
+  <text x="558" y="358" class="t-sans" font-size="10.5" font-weight="600" fill="#B91C1C">Não</text>
+  <path d="M 476 390 L 398 390 L 398 338" fill="none" stroke="#B91C1C" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-red)"/>
+
+  <rect x="780" y="368" width="144" height="44" rx="6" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.5"/>
+  <text x="852" y="387" text-anchor="middle" class="t-sans" font-size="11.5" font-weight="600" fill="#991B1B">BLOQUEIO</text>
+  <text x="852" y="402" text-anchor="middle" class="t-sans" font-size="10.5" fill="#7F1D1D">Ajustar config de deploy</text>
+  <line x1="852" y1="343" x2="852" y2="368" stroke="#B91C1C" stroke-width="1.6" marker-end="url(#arr-red)"/>
+  <text x="862" y="358" class="t-sans" font-size="10.5" font-weight="600" fill="#B91C1C">Não</text>
+  <path d="M 780 390 L 702 390 L 702 338" fill="none" stroke="#B91C1C" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-red)"/>
+
+  <!-- Feedback continuo (Step 8 -> Step 1 pela margem esquerda) -->
+  <path d="M 1045 338 L 1045 446 L 12 446 L 12 84 L 30 84" fill="none" stroke="#047857" stroke-width="1.75" stroke-dasharray="6 4" marker-end="url(#arr-green)"/>
+  <rect x="366" y="434" width="440" height="22" rx="4" fill="#FFFFFF"/>
+  <text x="586" y="449" text-anchor="middle" class="t-sans" font-size="11.5" font-weight="600" fill="#065F46">Ciclo contínuo · Lições aprendidas e novos achados retornam ao Planejamento</text>
+
+  <!-- Legenda horizontal inferior -->
+  <rect x="30" y="476" width="1118" height="38" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <rect x="48" y="489" width="12" height="12" rx="3" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="68" y="499" class="t-sans" font-size="11.5" font-weight="500" fill="#334155">Etapa do ciclo DevSecOps</text>
+
+  <polygon points="244,488 252,495 244,502 236,495" fill="#FFFBEB" stroke="#B45309" stroke-width="1.5"/>
+  <text x="262" y="499" class="t-sans" font-size="11.5" font-weight="500" fill="#334155">Security Gate (critério de avanço)</text>
+
+  <rect x="476" y="489" width="12" height="12" rx="3" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.5"/>
+  <text x="496" y="499" class="t-sans" font-size="11.5" font-weight="500" fill="#334155">Bloqueio de continuidade</text>
+
+  <rect x="668" y="489" width="12" height="12" rx="3" fill="#ECFDF5" stroke="#047857" stroke-width="1.5"/>
+  <text x="688" y="499" class="t-sans" font-size="11.5" font-weight="500" fill="#334155">Operação contínua e resposta</text>
+
+  <line x1="884" y1="495" x2="910" y2="495" stroke="#047857" stroke-width="1.75" stroke-dasharray="4 3"/>
+  <text x="918" y="499" class="t-sans" font-size="11.5" font-weight="500" fill="#334155">Retrabalho / Feedback contínuo</text>
+</svg>

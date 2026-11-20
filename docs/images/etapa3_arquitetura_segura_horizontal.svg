@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1168 530" width="1168" height="530">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1D4ED8"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#047857"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#B45309"/>
+    </marker>
+    <style>
+      .t-sans { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+      .t-mono { font-family: 'Cascadia Code', 'Consolas', monospace; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1168" height="530" fill="#FFFFFF"/>
+
+  <!-- TB1: Internet / Perfis -->
+  <rect x="10" y="8" width="154" height="458" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="19" y="25" class="t-mono" font-size="10" font-weight="600" fill="#475569">TB1 · INTERNET / PERFIS</text>
+
+  <rect x="22" y="70" width="130" height="84" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="87" y="98" text-anchor="middle" class="t-sans" font-size="13.5" font-weight="600" fill="#0F172A">Comprador</text>
+  <text x="87" y="118" text-anchor="middle" class="t-sans" font-size="11" fill="#475569">Catálogo, pedidos,</text>
+  <text x="87" y="133" text-anchor="middle" class="t-sans" font-size="11" fill="#475569">faturas e carteira</text>
+
+  <rect x="22" y="198" width="130" height="84" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="87" y="226" text-anchor="middle" class="t-sans" font-size="13.5" font-weight="600" fill="#0F172A">Vendedor</text>
+  <text x="87" y="246" text-anchor="middle" class="t-sans" font-size="11" fill="#475569">Cadastro de itens,</text>
+  <text x="87" y="261" text-anchor="middle" class="t-sans" font-size="11" fill="#475569">uploads e vitrine</text>
+
+  <rect x="22" y="326" width="130" height="84" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="87" y="354" text-anchor="middle" class="t-sans" font-size="13.5" font-weight="600" fill="#0F172A">Administrador</text>
+  <text x="87" y="374" text-anchor="middle" class="t-sans" font-size="11" fill="#475569">Governança e auditoria</text>
+  <text x="87" y="389" text-anchor="middle" class="t-mono" font-size="10.5" fill="#1D4ED8">rotas /admin/*</text>
+
+  <!-- TB2: Aplicacao PwnShop -->
+  <rect x="190" y="8" width="738" height="458" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="204" y="25" class="t-mono" font-size="10.5" font-weight="600" fill="#334155">TB2 · APLICAÇÃO PWNSHOP (NODE.JS / EXPRESS — ESTADO-ALVO)</text>
+
+  <!-- Coluna 2A: Perimetro de Entrada & Acesso -->
+  <rect x="204" y="54" width="236" height="72" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+  <text x="218" y="78" class="t-sans" font-size="13.5" font-weight="600" fill="#0F172A">Interface Web EJS</text>
+  <text x="218" y="97" class="t-sans" font-size="11" fill="#475569">Roteamento HTTP Express, escape</text>
+  <text x="218" y="112" class="t-sans" font-size="11" fill="#475569">contextual e limites de payload</text>
+
+  <!-- DevSecOps / Auth: RS04 + RS05 -->
+  <rect x="204" y="150" width="236" height="136" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+  <rect x="216" y="160" width="84" height="18" rx="4" fill="#1D4ED8"/>
+  <text x="258" y="173" text-anchor="middle" class="t-mono" font-size="10" font-weight="600" fill="#FFFFFF">RS04 · RS05</text>
+  <text x="308" y="173" class="t-sans" font-size="11.5" font-weight="600" fill="#1E3A8A">DevSecOps / Auth</text>
+  <text x="216" y="197" class="t-sans" font-size="13" font-weight="600" fill="#0F172A">Autenticação e Sessão</text>
+  <text x="216" y="217" class="t-sans" font-size="11.5" fill="#1E293B">• OTP 6 dígitos via crypto.randomInt</text>
+  <text x="216" y="234" class="t-sans" font-size="11.5" fill="#1E293B">• Validade 5 min · Lockout 15 min (3x)</text>
+  <text x="216" y="251" class="t-sans" font-size="11.5" fill="#1E293B">• SESSION_SECRET 256-bit via env</text>
+  <text x="216" y="268" class="t-sans" font-size="11.5" fill="#1E293B">• Cookies HttpOnly e SameSite=Strict</text>
+
+  <!-- DevSecOps / Authz: RS06 -->
+  <rect x="204" y="316" width="236" height="128" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+  <rect x="216" y="326" width="46" height="18" rx="4" fill="#1D4ED8"/>
+  <text x="239" y="339" text-anchor="middle" class="t-mono" font-size="10" font-weight="600" fill="#FFFFFF">RS06</text>
+  <text x="270" y="339" class="t-sans" font-size="11.5" font-weight="600" fill="#1E3A8A">DevSecOps / Authz</text>
+  <text x="216" y="363" class="t-sans" font-size="13" font-weight="600" fill="#0F172A">Middleware RBAC Central</text>
+  <text x="216" y="383" class="t-sans" font-size="11.5" fill="#1E293B">• Intercepta rotas sob /admin/*</text>
+  <text x="216" y="400" class="t-sans" font-size="11.5" fill="#1E293B">• Negação por padrão (role === 'admin')</text>
+  <text x="216" y="417" class="t-sans" font-size="11.5" fill="#1E293B">• Bloqueio HTTP 403 + evento no log</text>
+
+  <!-- Coluna 2B Top: Eixo AppSec (RS01-RS03) -->
+  <rect x="476" y="48" width="438" height="196" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5"/>
+  <rect x="476" y="48" width="438" height="28" rx="8" fill="#E0F2FE"/>
+  <rect x="476" y="66" width="438" height="10" fill="#E0F2FE"/>
+  <text x="490" y="67" class="t-sans" font-size="12" font-weight="600" fill="#0369A1">Eixo AppSec — Blindagem contra Injeções, RCE e Storage (Onda 1)</text>
+
+  <rect x="490" y="84" width="410" height="46" rx="6" fill="#F8FAFC" stroke="#BAE6FD" stroke-width="1"/>
+  <text x="502" y="102" class="t-sans" font-size="12.5" font-weight="600" fill="#0F172A">RS01 · Vitrines Estáticas (D01 / R10)</text>
+  <text x="502" y="119" class="t-sans" font-size="11" fill="#475569">Elimina ejs.render dinâmico; customização restrita a JSON Schema / CSS</text>
+
+  <rect x="490" y="137" width="410" height="46" rx="6" fill="#F8FAFC" stroke="#BAE6FD" stroke-width="1"/>
+  <text x="502" y="155" class="t-sans" font-size="12.5" font-weight="600" fill="#0F172A">RS02 · Camada de Acesso a Dados — DAL (D02 / R07)</text>
+  <text x="502" y="172" class="t-sans" font-size="11" fill="#475569">Consultas MySQL exclusivamente com Prepared Statements (placeholders ?)</text>
+
+  <rect x="490" y="190" width="410" height="46" rx="6" fill="#F8FAFC" stroke="#BAE6FD" stroke-width="1"/>
+  <text x="502" y="208" class="t-sans" font-size="12.5" font-weight="600" fill="#0F172A">RS03 · Storage de Uploads Seguro (D03 / R06)</text>
+  <text x="502" y="225" class="t-sans" font-size="11" fill="#475569">Validação por magic bytes, sanitização com path.basename e volume noexec</text>
+
+  <!-- Coluna 2B Bottom: Eixo Governanca & Financas (RS07-RS09) -->
+  <rect x="476" y="258" width="438" height="196" rx="8" fill="#FFFFFF" stroke="#047857" stroke-width="1.5"/>
+  <rect x="476" y="258" width="438" height="28" rx="8" fill="#DCFCE7"/>
+  <rect x="476" y="276" width="438" height="10" fill="#DCFCE7"/>
+  <text x="490" y="277" class="t-sans" font-size="12" font-weight="600" fill="#065F46">Eixo Governança, Finanças &amp; AI Security — Saldo, Dados &amp; Logs</text>
+
+  <rect x="490" y="294" width="410" height="46" rx="6" fill="#F8FAFC" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="502" y="312" class="t-sans" font-size="12.5" font-weight="600" fill="#0F172A">RS07 · Serviço de Carteira Atômica (D07 / R05)</text>
+  <text x="502" y="329" class="t-sans" font-size="11" fill="#475569">Incremento atômico SQL / transações ACID e chaves de idempotência</text>
+
+  <rect x="490" y="347" width="410" height="46" rx="6" fill="#F8FAFC" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="502" y="365" class="t-sans" font-size="12.5" font-weight="600" fill="#0F172A">RS09 · Pedidos e Faturas com Ownership Check (D09 / R11)</text>
+  <text x="502" y="382" class="t-sans" font-size="11" fill="#475569">Valida titularidade no servidor (user_id da sessão); bloqueia terceiros (403)</text>
+
+  <rect x="490" y="400" width="410" height="46" rx="6" fill="#F8FAFC" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="502" y="418" class="t-sans" font-size="12.5" font-weight="600" fill="#0F172A">RS08 · Audit Log Append-Only (D08 / R08)</text>
+  <text x="502" y="435" class="t-sans" font-size="11" fill="#475569">Registra eventos críticos com timestamp UTC e IP (sem senhas ou OTP)</text>
+
+  <!-- Coluna 4 Top: Persistencia (TB2 Infra) -->
+  <rect x="954" y="10" width="204" height="226" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="966" y="30" class="t-mono" font-size="11" font-weight="600" fill="#065F46">PERSISTÊNCIA (TB2)</text>
+
+  <rect x="968" y="48" width="176" height="82" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.5"/>
+  <text x="1056" y="74" text-anchor="middle" class="t-sans" font-size="13.5" font-weight="600" fill="#0F172A">Banco MySQL</text>
+  <text x="1056" y="94" text-anchor="middle" class="t-sans" font-size="11" fill="#475569">users, orders, wallet_amount</text>
+  <text x="1056" y="110" text-anchor="middle" class="t-mono" font-size="10.5" fill="#065F46">tabela audit_log</text>
+
+  <rect x="968" y="144" width="176" height="78" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.5"/>
+  <text x="1056" y="170" text-anchor="middle" class="t-sans" font-size="13.5" font-weight="600" fill="#0F172A">Volume de Arquivos</text>
+  <text x="1056" y="190" text-anchor="middle" class="t-sans" font-size="11" fill="#475569">Diretório public/uploads</text>
+  <text x="1056" y="206" text-anchor="middle" class="t-mono" font-size="10.5" fill="#065F46">montagem noexec</text>
+
+  <!-- Coluna 4 Bottom: TB3 Servicos Externos -->
+  <rect x="954" y="250" width="204" height="216" rx="10" fill="#FFFBEB" stroke="#B45309" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="966" y="270" class="t-mono" font-size="11" font-weight="600" fill="#92400E">TB3 · SERVIÇOS EXTERNOS</text>
+
+  <rect x="968" y="284" width="176" height="78" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+  <text x="1056" y="310" text-anchor="middle" class="t-sans" font-size="13.5" font-weight="600" fill="#0F172A">Groq LLM API</text>
+  <text x="1056" y="330" text-anchor="middle" class="t-sans" font-size="11" fill="#475569">Assistente de loja com</text>
+  <text x="1056" y="345" text-anchor="middle" class="t-sans" font-size="11" fill="#475569">guardrails e rate limit</text>
+
+  <rect x="968" y="374" width="176" height="80" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+  <text x="1056" y="398" text-anchor="middle" class="t-sans" font-size="13" font-weight="600" fill="#0F172A">Gateway PCI-DSS</text>
+  <text x="1056" y="416" text-anchor="middle" class="t-sans" font-size="11" fill="#475569">Recargas via webhook HMAC</text>
+  <text x="1056" y="436" text-anchor="middle" class="t-sans" font-size="10.5" font-weight="600" fill="#B91C1C">VulnBank descontinuado</text>
+
+  <!-- Fluxos: Coluna 1 -> Interface Web -->
+  <path d="M 152 112 L 176 112 L 176 90 L 204 90" fill="none" stroke="#475569" stroke-width="1.75" marker-end="url(#arr)"/>
+  <path d="M 152 240 L 176 240 L 176 90" fill="none" stroke="#475569" stroke-width="1.75"/>
+  <path d="M 152 368 L 176 368 L 176 90" fill="none" stroke="#475569" stroke-width="1.75"/>
+
+  <!-- Fluxo Vertical Coluna 2A -->
+  <path d="M 322 126 L 322 150" fill="none" stroke="#1D4ED8" stroke-width="1.75" marker-end="url(#arr-blue)"/>
+  <path d="M 322 286 L 322 316" fill="none" stroke="#1D4ED8" stroke-width="1.75" marker-end="url(#arr-blue)"/>
+
+  <!-- Fluxos: Coluna 2A -> Coluna 2B -->
+  <path d="M 440 380 L 458 380 L 458 146 L 476 146" fill="none" stroke="#1D4ED8" stroke-width="1.75" marker-end="url(#arr-blue)"/>
+  <path d="M 458 380 L 476 380" fill="none" stroke="#1D4ED8" stroke-width="1.75" marker-end="url(#arr-blue)"/>
+
+  <!-- Fluxos: Coluna 2B -> Persistencia e TB3 -->
+  <!-- DAL / Governanca -> Banco MySQL -->
+  <path d="M 900 160 L 938 160 L 938 88 L 968 88" fill="none" stroke="#047857" stroke-width="1.75" marker-end="url(#arr-green)"/>
+  <path d="M 900 370 L 938 370 L 938 88" fill="none" stroke="#047857" stroke-width="1.75"/>
+  <path d="M 900 423 L 938 423 L 938 370" fill="none" stroke="#047857" stroke-width="1.75"/>
+
+  <!-- Upload -> Volume noexec -->
+  <path d="M 900 213 L 948 213 L 948 183 L 968 183" fill="none" stroke="#047857" stroke-width="1.75" marker-end="url(#arr-green)"/>
+
+  <!-- Interface Web -> Groq LLM (via corredor livre acima de AppSec) -->
+  <path d="M 440 74 L 452 74 L 452 38 L 944 38 L 944 323 L 968 323" fill="none" stroke="#B45309" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+
+  <!-- Carteira -> Gateway PCI-DSS -->
+  <path d="M 900 317 L 926 317 L 926 414 L 968 414" fill="none" stroke="#B45309" stroke-width="1.75" marker-end="url(#arr-amber)"/>
+
+  <!-- Legenda horizontal inferior -->
+  <rect x="10" y="480" width="1148" height="38" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <rect x="28" y="493" width="12" height="12" rx="3" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+  <text x="48" y="503" class="t-sans" font-size="11.5" font-weight="500" fill="#334155">DevSecOps / Auth (RS04–RS06)</text>
+
+  <rect x="242" y="493" width="12" height="12" rx="3" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
+  <text x="262" y="503" class="t-sans" font-size="11.5" font-weight="500" fill="#334155">AppSec (RS01–RS03)</text>
+
+  <rect x="410" y="493" width="12" height="12" rx="3" fill="#DCFCE7" stroke="#047857" stroke-width="1.5"/>
+  <text x="430" y="503" class="t-sans" font-size="11.5" font-weight="500" fill="#334155">Governança &amp; Finanças (RS07–RS09)</text>
+
+  <rect x="652" y="493" width="12" height="12" rx="3" fill="#FFFFFF" stroke="#059669" stroke-width="1.5"/>
+  <text x="672" y="503" class="t-sans" font-size="11.5" font-weight="500" fill="#334155">Persistência / Storage noexec</text>
+
+  <rect x="854" y="493" width="12" height="12" rx="3" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+  <text x="874" y="503" class="t-sans" font-size="11.5" font-weight="500" fill="#334155">Serviços Externos (TB3)</text>
+
+  <line x1="1032" y1="499" x2="1056" y2="499" stroke="#64748B" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="1064" y="503" class="t-sans" font-size="11.5" font-weight="500" fill="#334155">Fronteira (TB)</text>
+</svg>

@@ -40,7 +40,7 @@ O fluxo abaixo resume as oito etapas e mostra os pontos em que uma falha interro
 
 ![Diagrama do pipeline DevSecOps proposto](../images/etapa7_pipeline_devsecops.png)
 
-[Ver fonte Mermaid do diagrama](../images/etapa7_pipeline_devsecops.mmd).
+[Ver fonte Mermaid do diagrama](../images/etapa7_pipeline_devsecops.mmd) · [Ver diagrama horizontal (16:9) em SVG](../images/etapa7_pipeline_devsecops_horizontal.svg).
 
 As saídas dos losangos que levam aos blocos vermelhos representam reprovação e bloqueio. As setas tracejadas indicam reexecução após correção e o retorno das lições aprendidas ao planejamento.
 
@@ -71,51 +71,59 @@ Um alerta isolado não comprova fraude. A suspensão de movimentações financei
 
 ## 4. Roteiro da apresentação final e do vídeo
 
-A apresentação deverá cobrir os nove tópicos do enunciado, priorizando decisões e resultados em vez de tentar demonstrar todas as tabelas. A previsão abaixo totaliza aproximadamente **12 minutos**.
+A apresentação foi estruturada em **14 slides** cobrindo integralmente os nove tópicos exigidos pela Seção 32 do enunciado, dividida em **3 blocos de 5 minutos** com densidade equivalente entre os integrantes (**15 minutos no total**, dentro da janela recomendada de 10 a 15 minutos):
 
-| Tempo | Tópico | Conteúdo sugerido | Apresentador sugerido |
-|---:|---|---|---|
-| **1 min** | Sistema escolhido | PwnShop, objetivo do projeto, usuários e visão geral do marketplace. | Alessandro |
-| **1 min 30 s** | Ameaças e casos de abuso | Mostrar ameaças representativas, como IDOR, força bruta em OTP e abuso financeiro. | Victor |
-| **1 min** | Riscos prioritários | Explicar como os riscos foram avaliados e destacar R01, R05, R08, R11 e outros prioritários conforme a análise do grupo. | Alessandro |
-| **1 min 30 s** | Decisões de arquitetura | Apresentar RS01–RS09, D01–D09 e o diagrama atualizado, enfatizando os controles mais relevantes. | Victor e Vinicio |
-| **2 min** | Práticas de código seguro | Resumir as práticas implementadas, testes definidos e evidências; explicar a contribuição de cada eixo. | Vinicio, Victor e Alessandro |
-| **1 min** | Verificação de segurança | Mostrar a execução do ZAP, os três achados selecionados, seus impactos e correções propostas. | Victor |
-| **1 min** | Regras de detecção | Apresentar RD01–RD03, riscos associados e fluxo de triagem e resposta. | Alessandro |
-| **2 min** | Pipeline DevSecOps | Percorrer as oito etapas do pipeline, apresentar as condições de bloqueio e explicar como os resultados retornam ao planejamento. | Vinicio |
-| **1 min** | Aprendizados e encerramento | Resumir aprendizados, limitações e próximos passos; todos os integrantes podem contribuir. | Todos |
+| Bloco / Tempo Total | Apresentador | Slides | Tópicos do Enunciado e Conteúdo Sugerido | Alocação Interna |
+| :--- | :---: | :---: | :--- | :--- |
+| **Bloco 1 (0:00 – 5:00)**<br>**5 min** | **Pessoa X** | **1 a 5** | • **Slide 1 — Abertura:** contexto da disciplina (`PGC308F`), objetivo do trabalho e divisão dos blocos.<br>• **Slide 2 — Sistema escolhido:** PwnShop, perfis, funcionalidades, ativos críticos (`AT01–AT06`) e fronteiras (`TB1–TB3`).<br>• **Slide 3 — Ameaças STRIDE:** metodologia STRIDE-per-Element nos DFDs e panorama das 20 ameaças (`T01–T20`).<br>• **Slide 4 — Casos de abuso:** três cenários de maior impacto (`CA04`, `CA06/CA08`, `CA05/CA10`) e síntese de `CA01–CA10`.<br>• **Slide 5 — Riscos prioritários:** matriz 4×4 (`10` Críticos, `7` Altos, `3` Médios), NIST CSF 2.0 e estratégia híbrida (banimento do VulnBank + PCI-DSS). | Slide 1: `0:30`<br>Slide 2: `1:00`<br>Slide 3: `1:15`<br>Slide 4: `1:00`<br>Slide 5: `1:15` |
+| **Bloco 2 (5:00 – 10:00)**<br>**5 min** | **Pessoa Y** | **6 a 9** | • **Slide 6 — Requisitos e decisões:** nove requisitos (`RS01–RS09`), nove decisões (`D01–D09`) e mapeamento CWE / OWASP Top 10.<br>• **Slide 7 — Arquitetura segura (página única):** leitura do diagrama horizontal (`TB1–TB3`), controles por eixo e fluxo para MySQL, volume `noexec`, Groq e gateway PCI-DSS.<br>• **Slide 8 — Código seguro (Auth/Sessão/RBAC):** Práticas 3, 4 e 5 (`RS04`, `RS06`, `RS05`), evidência de lockout OTP (`HTTP 429`) e suíte `TS05–TS10` (`7/7 PASS`).<br>• **Slide 9 — Código seguro (IDOR/Carteira/Testes):** Práticas 1 e 2 (`RS09`, `RS07`), evidência `HTTP 403` em `/order/24`, incremento atômico (`TS03–TS04`, `3/3 PASS`) e backlog AppSec (`RS01–RS03`). | Slide 6: `1:15`<br>Slide 7: `1:15`<br>Slide 8: `1:15`<br>Slide 9: `1:15` |
+| **Bloco 3 (10:00 – 15:00)**<br>**5 min** | **Pessoa Z** | **10 a 14** | • **Slide 10 — Verificação OWASP ZAP:** resumo da varredura (`59` endpoints, `11` alertas), achados `A01–A03` (CSP, Clickjacking, `nosniff`), triagem do alerta Alto de SQLi (`R07/RS02`) e limitação (`91%` HTTP `4xx` sem 2FA).<br>• **Slide 11 — Regras de detecção:** prevenir vs. detectar, regras `RD01–RD03` com eventos de `audit_log` e fluxo pós-alerta em 5 passos.<br>• **Slide 12 — Pipeline DevSecOps (página única):** percurso pelas 8 etapas horizontais, 4 *Security Gates* e retorno contínuo.<br>• **Slide 13 — Critérios de bloqueio e evidências:** 4 condições de parada, política de exceção e distinção entre evidências produzidas vs. CI proposto.<br>• **Slide 14 — Lições aprendidas e conclusão:** síntese da evolução, limitações conhecidas e encerramento. | Slide 10: `1:15`<br>Slide 11: `1:15`<br>Slide 12: `1:15`<br>Slide 13: `0:45`<br>Slide 14: `0:30` |
 
 ## Vídeos apresentação final
-==>> Link do vídeos aqui  <<==
 
-O vídeo foi baseado nos slides, destacando as decisões principais e a evolução do software ao longo das etapas.
+Conforme a Seção 32 do enunciado, a apresentação oficial da disciplina é realizada presencialmente com base nos slides finais. Caso o grupo opte por anexar uma gravação complementar de treinamento/documentação, o link será registrado nesta seção.
 
 ## 5. Organização dos slides
 
-1. **Abertura:** título, integrantes e sistema.
-2. **PwnShop:** visão do sistema e funcionalidades relevantes para a segurança.
-3. **Ameaças e casos de abuso:** diagrama e dois ou três exemplos.
-4. **Riscos:** método de priorização e riscos selecionados.
-5. **Arquitetura segura:** diagrama e requisitos principais, incluindo RS07–RS09.
-6. **Código seguro:** práticas, testes e evidências.
-7. **Verificação:** resultados relevantes do OWASP ZAP.
-8. **Detecção:** regras RD01–RD03 e resposta a alertas.
-9. **Pipeline DevSecOps:** oito etapas e gates de segurança.
-10. **Aprendizados e conclusão:** contribuição do trabalho e evolução do projeto.
+A versão final da apresentação conta com **14 slides** em formato widescreen (`16:9`, `1280×720`), estruturados por blocos equilibrados de apresentação e com slides de página inteira dedicados à leitura dos diagramas horizontais:
 
-## Apresentação ppt/pdf
-==>> Link do arquivo da apresentação aqui  <<==
+**Bloco 1 — Pessoa X (`0:00 – 5:00`)**
+1. **Capa:** identificação da disciplina (`PGC308F / FACOM / UFU`), título, integrantes e visão dos 3 blocos de 5 minutos.
+2. **Sistema escolhido (PwnShop):** perfis de usuário, funcionalidades centrais, ativos críticos (`AT01–AT06`), fronteiras (`TB1–TB3`) e captura da interface.
+3. **Modelagem de ameaças STRIDE:** STRIDE-per-Element aplicada aos DFDs com panorama das 20 ameaças (`T01–T20`).
+4. **Casos de abuso (`CA01–CA10`):** destaque para `CA04` (RCE/SSTI), `CA06/CA08` (Account Takeover) e `CA05/CA10` (PII e Fraude) com tabela consolidada.
+5. **Priorização de riscos e NIST CSF 2.0:** Matriz de Calor 4×4, estratégia híbrida (*Reduzir*, *Evitar* VulnBank, *Compartilhar* via PCI-DSS) e Top 9 riscos por eixo.
+
+**Bloco 2 — Pessoa Y (`5:00 – 10:00`)**
+6. **Requisitos (`RS01–RS09`) e decisões (`D01–D09`):** rastreabilidade entre riscos, catálogos CWE / OWASP Top 10 e os três eixos de arquitetura.
+7. **Arquitetura segura proposta (página única horizontal):** diagrama vetorial em largura total ([etapa3_arquitetura_segura_horizontal.svg](../images/etapa3_arquitetura_segura_horizontal.svg)).
+8. **Código seguro — Autenticação, sessão e RBAC:** Práticas 3, 4 e 5 (`RS04`, `RS06`, `RS05`), evidência de lockout OTP (`429`) e bateria `TS05–TS10` (`7/7 PASS`).
+9. **Código seguro — Pedidos, carteira e testes:** Práticas 1 e 2 (`RS09`, `RS07`), evidência `403` em `/order/24`, incremento atômico (`TS03–TS04`, `3/3 PASS`) e backlog AppSec (`RS01–RS03`).
+
+**Bloco 3 — Pessoa Z (`10:00 – 15:00`)**
+10. **Verificação automatizada com OWASP ZAP:** achados `A01–A03` e correções, triagem do alerta Alto de SQLi (`POST /register`) e limitações (`91%` `4xx`).
+11. **Monitoramento e detecção de intrusões:** eventos do `audit_log`, regras `RD01–RD03` e procedimento padrão pós-alerta em 5 etapas.
+12. **Pipeline DevSecOps proposto (página única horizontal):** diagrama vetorial em largura total ([etapa7_pipeline_devsecops_horizontal.svg](../images/etapa7_pipeline_devsecops_horizontal.svg)).
+13. **Critérios de bloqueio e evidências do ciclo:** quatro condições de parada dos *Security Gates*, regra de exceção e status produzido vs. proposto.
+14. **Lições aprendidas e encerramento:** síntese prática, ciclo contínuo de engenharia segura e próximos passos técnicos.
+
+## Arquivos da apresentação
+
+* **[Apresentação Final (PDF — 14 slides)](../apresentacao/Apresentação.pdf)**
+* **[Código-fonte HTML/CSS da apresentação](../apresentacao/slides.html)**
+* **[Backup da versão inicial da apresentação (PDF)](../apresentacao/Apresentação_backup_v1.pdf)**
 
 ## 6. Checklist da etapa
 
-- [ ] Pipeline DevSecOps documentado com as oito etapas do ciclo.
-- [ ] Evidências existentes diferenciadas das atividades ainda propostas.
-- [ ] Pelo menos três condições explícitas que bloqueiam o avanço.
-- [ ] Fluxo de triagem, contenção e resposta relacionado à Etapa 6.
-- [ ] Roteiro da apresentação cobrindo os nove tópicos do enunciado.
-- [ ] Participação dos três integrantes planejada.
-- [ ] Apresentação e gravação revisadas para duração, clareza e ausência de dados sensíveis.
-- [ ] Roteiro, diagrama e demais artefatos versionados no repositório.
+- [x] Pipeline DevSecOps documentado com as oito etapas do ciclo e diagrama horizontal legível.
+- [x] Evidências existentes diferenciadas das atividades ainda propostas.
+- [x] Quatro condições explícitas que bloqueiam o avanço dos *Security Gates*.
+- [x] Fluxo de triagem, contenção e resposta relacionado à Etapa 6 (`RD01–RD03`).
+- [x] Roteiro da apresentação cobrindo os nove tópicos do enunciado em 3 blocos de 5 minutos (Pessoa X, Y e Z).
+- [x] Participação equilibrada dos três blocos planejada.
+- [x] Apresentação em PDF revisada página a página quanto à duração, legibilidade e ausência de dados sensíveis.
+- [x] Roteiro, diagramas e demais artefatos versionados no repositório.
+- [ ] Ensaio final presencial (e eventual gravação complementar opcional) realizado pelo grupo antes da defesa.
 
 ## 7. Referências internas
 

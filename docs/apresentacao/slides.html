@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>PwnShop — Engenharia de Software Seguro (PGC308F / UFU 2026)</title>
+<style>
+  @page {
+    size: 1280px 720px;
+    margin: 0;
+  }
+
+  :root {
+    --bg-dark: #0F172A;
+    --bg-light: #F8FAFC;
+    --surface: #FFFFFF;
+    --surface-muted: #F1F5F9;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
+    --accent: #1D4ED8;
+    --accent-soft: #EFF6FF;
+    --accent-light: #3B82F6;
+    --border: rgba(15, 23, 42, 0.10);
+    --border-dark: rgba(248, 250, 252, 0.14);
+    --red: #B91C1C;
+    --red-bg: #FEF2F2;
+    --amber: #B45309;
+    --amber-bg: #FFFBEB;
+    --green: #047857;
+    --green-bg: #ECFDF5;
+    --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #1E293B;
+    font-family: var(--font-sans);
+    color: var(--text-primary);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .slide {
+    width: 1280px;
+    height: 720px;
+    position: relative;
+    overflow: hidden;
+    background: var(--bg-light);
+    padding: 28px 44px 26px 44px;
+    display: flex;
+    flex-direction: column;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .slide:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .slide--dark {
+    background: var(--bg-dark);
+    color: #F8FAFC;
+    padding: 44px 56px 36px 56px;
+  }
+
+  /* Header & Signature */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+    flex-shrink: 0;
+  }
+
+  .slide--dark .topbar {
+    border-bottom-color: var(--border-dark);
+  }
+
+  .block-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .block-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  .block-dot--b2 { background: #0284C7; }
+  .block-dot--b3 { background: #047857; }
+
+  .slide-num {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .slide--dark .slide-num {
+    color: #94A3B8;
+  }
+
+  .slide-header {
+    margin-bottom: 14px;
+    flex-shrink: 0;
+  }
+
+  .slide-title {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    line-height: 1.18;
+  }
+
+  .slide-subtitle {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    line-height: 1.35;
+  }
+
+  .content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  /* Bottom 3-block segmented progress bar */
+  .progress-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: #E2E8F0;
+    display: flex;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+  }
+
+  /* Cards & Grids */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .card--muted {
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+
+  .card-title {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .grid-2-wide { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 18px; }
+  .grid-2-img { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 20px; }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .badge-blue { background: var(--accent-soft); color: var(--accent); border: 1px solid #BFDBFE; }
+  .badge-red { background: var(--red-bg); color: var(--red); border: 1px solid #FECACA; }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid #FDE68A; }
+  .badge-green { background: var(--green-bg); color: var(--green); border: 1px solid #A7F3D0; }
+  .badge-slate { background: var(--surface-muted); color: #334155; border: 1px solid #CBD5E1; }
+
+  ul.clean {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  ul.clean li {
+    position: relative;
+    padding-left: 14px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #334155;
+  }
+
+  ul.clean li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  strong {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .slide--dark strong {
+    color: #FFFFFF;
+  }
+
+  /* Tables */
+  table.clean-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.2px;
+  }
+
+  table.clean-table th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--surface-muted);
+    padding: 7px 10px;
+    border-bottom: 1px solid #CBD5E1;
+  }
+
+  table.clean-table td {
+    padding: 6.5px 10px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+    color: #1E293B;
+    vertical-align: top;
+    line-height: 1.35;
+  }
+
+  table.clean-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* Image frames */
+  .img-frame {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .img-frame img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+    border-radius: 6px;
+  }
+
+  .img-caption {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    text-align: center;
+  }
+
+  /* Heat map 4x4 */
+  .matrix {
+    display: grid;
+    grid-template-columns: 78px repeat(4, 1fr);
+    gap: 4px;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .m-hdr {
+    background: var(--surface-muted);
+    color: #334155;
+    font-weight: 600;
+    padding: 6px 4px;
+    text-align: center;
+    border-radius: 5px;
+  }
+
+  .m-cell {
+    padding: 7px 4px;
+    text-align: center;
+    border-radius: 5px;
+    font-weight: 600;
+    font-family: var(--font-mono);
+  }
+
+  .m-low { background: #ECFDF5; color: #065F46; }
+  .m-med { background: #FEF3C7; color: #92400E; }
+  .m-high { background: #FFEDD5; color: #9A3412; }
+  .m-crit { background: #FEE2E2; color: #991B1B; }
+
+  /* Full-slide diagram frame */
+  .diagram-stage {
+    flex: 1;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+
+  .diagram-stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* Metric strip */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .kpi-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+
+  .kpi-val {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kpi-lbl {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  code.inline {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    background: #F1F5F9;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #0F172A;
+    border: 1px solid #E2E8F0;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== SLIDE 1: CAPA ==================== -->
+<section class="slide slide--dark">
+  <div class="topbar">
+    <div style="font-size:13px; font-weight:500; color:#CBD5E1; letter-spacing:0.01em;">
+      Universidade Federal de Uberlândia · FACOM / PPGCO · PGC308F
+    </div>
+    <div class="slide-num">01 / 14</div>
+  </div>
+
+  <div class="content" style="justify-content:space-between; padding-top:24px;">
+    <div>
+      <div style="display:inline-block; font-family:var(--font-mono); font-size:12px; font-weight:600; color:#93C5FD; background:rgba(59,130,246,0.14); border:1px solid rgba(59,130,246,0.35); padding:4px 10px; border-radius:6px; margin-bottom:20px;">
+        ENGENHARIA DE SOFTWARE SEGURO · 2026
+      </div>
+      <h1 style="font-size:48px; font-weight:600; letter-spacing:-0.025em; line-height:1.12; color:#FFFFFF; max-width:980px;">
+        PwnShop: da análise de ameaças à detecção e resposta
+      </h1>
+      <p style="font-size:19px; color:#CBD5E1; margin-top:16px; max-width:860px; line-height:1.45;">
+        Aplicação contínua de modelagem STRIDE, priorização NIST CSF 2.0, arquitetura segura, implementação verificada por testes, DAST e pipeline DevSecOps.
+      </p>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1.15fr; gap:24px; align-items:end;">
+      <div style="background:rgba(255,255,255,0.04); border:1px solid var(--border-dark); border-radius:10px; padding:18px 20px;">
+        <div style="font-size:12px; font-weight:600; color:#94A3B8; margin-bottom:10px;">Integrantes do grupo</div>
+        <div style="display:flex; flex-direction:column; gap:7px; font-size:15px; color:#F8FAFC;">
+          <div>Alessandro Ferreira Antônio <span style="color:#94A3B8; font-size:13px;">· Governança, Finanças &amp; AI Security</span></div>
+          <div>Victor Guimarães Silva <span style="color:#94A3B8; font-size:13px;">· AppSec</span></div>
+          <div>Vinicio Bernardes Silva <span style="color:#94A3B8; font-size:13px;">· DevSecOps, Autenticação &amp; Infra</span></div>
+        </div>
+      </div>
+
+      <div style="background:rgba(255,255,255,0.04); border:1px solid var(--border-dark); border-radius:10px; padding:18px 20px;">
+        <div style="font-size:12px; font-weight:600; color:#94A3B8; margin-bottom:10px;">Estrutura da apresentação (15 min · 3 blocos de 5 min)</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+          <div style="background:rgba(29,78,216,0.22); border:1px solid rgba(96,165,250,0.35); border-radius:7px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between;">
+            <div class="mono" style="font-size:11.5px; color:#93C5FD; font-weight:600;">Bloco 1 · Pessoa X</div>
+            <div style="font-size:12.5px; color:#F8FAFC; margin-top:4px; font-weight:500;">Sistema, STRIDE e Riscos</div>
+            <div class="mono" style="font-size:10px; color:#CBD5E1; margin-top:6px; white-space:nowrap;">0:00–5:00 · Slides 1–5</div>
+          </div>
+          <div style="background:rgba(2,132,199,0.20); border:1px solid rgba(56,189,248,0.35); border-radius:7px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between;">
+            <div class="mono" style="font-size:11.5px; color:#7DD3FC; font-weight:600;">Bloco 2 · Pessoa Y</div>
+            <div style="font-size:12.5px; color:#F8FAFC; margin-top:4px; font-weight:500;">Arquitetura e Código</div>
+            <div class="mono" style="font-size:10px; color:#CBD5E1; margin-top:6px; white-space:nowrap;">5:00–10:00 · Slides 6–9</div>
+          </div>
+          <div style="background:rgba(4,120,87,0.22); border:1px solid rgba(52,211,153,0.35); border-radius:7px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between;">
+            <div class="mono" style="font-size:11.5px; color:#6EE7B7; font-weight:600;">Bloco 3 · Pessoa Z</div>
+            <div style="font-size:12.5px; color:#F8FAFC; margin-top:4px; font-weight:500;">ZAP, Detecção e DevSecOps</div>
+            <div class="mono" style="font-size:10px; color:#CBD5E1; margin-top:6px; white-space:nowrap;">10:00–15:00 · Slides 10–14</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 2: PWNSHOP ==================== -->
+<section class="slide">
+  <div class="topbar">
+    <div class="block-tag"><span class="block-dot"></span>Bloco 1 · Pessoa X · Etapa 1</div>
+    <div class="slide-num">02 / 14</div>
+  </div>
+
+  <div class="slide-header">
+    <h2 class="slide-title">Sistema escolhido: PwnShop</h2>
+    <p class="slide-subtitle">Marketplace web multivendedor deliberadamente vulnerável, adotado como laboratório em container Docker (Node.js / Express / MySQL).</p>
+  </div>
+
+  <div class="content grid-2-wide">
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div class="card">
+        <div class="card-title">Perfis e funcionalidades centrais <span class="badge badge-blue">4 papéis</span></div>
+        <ul class="clean">
+          <li><strong>Perfis:</strong> Visitante anônimo, Comprador, Vendedor e Administrador.</li>
+          <li><strong>Fluxos principais:</strong> autenticação 2FA (OTP via PwnMail), catálogo e buscas, carrinho e cupons, carteira digital, faturas e painel <code class="inline">/admin</code>.</li>
+          <li><strong>Integrações:</strong> assistente de IA via Groq Cloud API e gateway externo VulnBank no cenário inicial de laboratório.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Ativos críticos e fronteiras de confiança <span class="badge badge-slate">TB1–TB3</span></div>
+        <ul class="clean">
+          <li><strong>AT01 — Saldos e transações:</strong> carteira pré-paga e liquidação de pedidos.</li>
+          <li><strong>AT02 / AT03 — PII e credenciais:</strong> dados pessoais (LGPD), hashes, OTP e <code class="inline">connect.sid</code>.</li>
+          <li><strong>AT05 / AT06 — Auditoria e container:</strong> trilhas <code class="inline">audit_log</code> e processo Node.js.</li>
+          <li><strong>Fronteiras:</strong> <code class="inline">TB1</code> (Internet/Browser), <code class="inline">TB2</code> (App + MySQL + Disco) e <code class="inline">TB3</code> (APIs Groq e gateway).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="img-frame" style="padding:12px;">
+      <img src="assets/pwnshop-home.png" alt="Tela inicial do PwnShop em http://localhost:3000">
+      <div class="img-caption">Interface principal do PwnShop executando localmente em <code class="inline">http://localhost:3000</code> (catálogo, login e widget de IA).</div>
+    </div>
+  </div>
+
+  <div class="progress-track"><div class="progress-fill" style="width:14.3%;"></div></div>
+</section>
+
+<!-- ==================== SLIDE 3: STRIDE ==================== -->
+<section class="slide">
+  <div class="topbar">
+    <div class="block-tag"><span class="block-dot"></span>Bloco 1 · Pessoa X · Etapa 1</div>
+    <div class="slide-num">03 / 14</div>
+  </div>
+
+  <div class="slide-header">
+    <h2 class="slide-title">Modelagem de ameaças STRIDE</h2>
+    <p class="slide-subtitle">Aplicação da metodologia STRIDE-per-Element sobre os DFDs Nível 0 e Nível 1, resultando em 20 ameaças catalogadas (<code class="inline">T01–T20</code>).</p>
+  </div>
+
+  <div class="content" style="justify-content:space-between;">
+    <div class="grid-3" style="flex:1; grid-template-rows:1fr 1fr;">
+      <div class="card">
+        <div class="card-title">Spoofing (Autenticidade) <span class="badge badge-red">T01 · T02</span></div>
+        <ul class="clean">
+          <li><strong>T01 — SQLi no login:</strong> concatenação em <code class="inline">POST /login</code> permite bypass de senha.</li>
+          <li><strong>T02 — Forja de sessão:</strong> segredo estático <code class="inline">weak-secret-123</code> exposto permite assinar cookies válidos.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Tampering (Integridade) <span class="badge badge-red">T03–T07</span></div>
+        <ul class="clean">
+          <li><strong>T03 — SSTI / RCE:</strong> <code class="inline">ejs.render</code> avalia templates enviados por vendedores em <code class="inline">/seller/preview</code>.</li>
+          <li><strong>T04 / T05 — SQLi e Upload SVG:</strong> extração via <code class="inline">UNION SELECT</code> em <code class="inline">/search</code> e Stored XSS em avatares SVG.</li>
+          <li><strong>T06 / T07:</strong> HPP em cupons e fórmulas CSV.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Repudiation (Não-Repúdio) <span class="badge badge-amber">T08</span></div>
+        <ul class="clean">
+          <li><strong>T08 — Trilha sem proteção:</strong> leitura de IP via <code class="inline">x-forwarded-for</code> sem sanitização nem integridade dos registros de auditoria.</li>
+          <li>Dificulta atribuir autoria forense e sustentar disputas comerciais.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Info Disclosure (Confidencialidade) <span class="badge badge-red">T09–T14</span></div>
+        <ul class="clean">
+          <li><strong>T09 / T10 — Debug e Eventos:</strong> <code class="inline">/debug/info</code> expõe segredo de sessão; <code class="inline">/api/v1/events</code> aberto sem auth.</li>
+          <li><strong>T11 / T12 — IDOR e Path Traversal:</strong> <code class="inline">/track/:id</code> e <code class="inline">/invoice</code> sem checagem de posse ou diretório.</li>
+          <li><strong>T13 / T14:</strong> SSRF e Prompt Injection na IA.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Denial of Service (Disponibilidade) <span class="badge badge-amber">T15–T17</span></div>
+        <ul class="clean">
+          <li><strong>T15 — Força bruta em OTP:</strong> 2FA sem limite de tentativas ou bloqueio temporário em <code class="inline">/verify-otp</code>.</li>
+          <li><strong>T16 — Exaustão de IA:</strong> <code class="inline">/chat</code> sem rate limit esgota cotas da API Groq.</li>
+          <li><strong>T17 — Exclusão via CSRF:</strong> ausência de proteção na exclusão de conta.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Elevation of Privilege (Autorização) <span class="badge badge-red">T18–T20</span></div>
+        <ul class="clean">
+          <li><strong>T18 — Mass Assignment:</strong> cadastro persiste <code class="inline">role=admin</code> enviado pelo cliente.</li>
+          <li><strong>T19 — Fraude na carteira:</strong> manipulação de <code class="inline">credited_amount</code> via VulnBank.</li>
+          <li><strong>T20 — Prototype Pollution:</strong> dependência vulnerável (<code class="inline">lodash 4.17.4</code>).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-track"><div class="progress-fill" style="width:21.4%;"></div></div>
+</section>
+
+<!-- ==================== SLIDE 4: CASOS DE ABUSO ==================== -->
+<section class="slide">
+  <div class="topbar">
+    <div class="block-tag"><span class="block-dot"></span>Bloco 1 · Pessoa X · Etapa 1</div>
+    <div class="slide-num">04 / 14</div>
+  </div>
+
+  <div class="slide-header">
+    <h2 class="slide-title">Casos de abuso (CA01–CA10)</h2>
+    <p class="slide-subtitle">Especificação dos dez cenários concretos de ataque combinando atores, pré-condições, sequência de ações e impacto esperado.</p>
+  </div>
+
+  <div class="content" style="gap:14px;">
+    <div class="grid-3">
+      <div class="card" style="border-left:4px solid var(--red);">
+        <div class="card-title">CA04 · RCE via SSTI na vitrine <span class="badge badge-red">T03</span></div>
+        <p style="font-size:12.5px; color:#334155; line-height:1.45;">
+          Vendedor autenticado envia payload EJS malicioso em <code class="inline">/seller/preview</code>; o backend executa <code class="inline">ejs.render</code> e libera execução de comandos no sistema operacional do container.
+        </p>
+      </div>
+
+      <div class="card" style="border-left:4px solid var(--red);">
+        <div class="card-title">CA06 / CA08 · Account Takeover <span class="badge badge-red">T02 · T09 · T15</span></div>
+        <p style="font-size:12.5px; color:#334155; line-height:1.45;">
+          Leitura da chave exposta em <code class="inline">/debug/info</code> permite forjar cookie administrativo (<code class="inline">CA06</code>); força bruta no OTP sem bloqueio contorna o segundo fator (<code class="inline">CA08</code>).
+        </p>
+      </div>
+
+      <div class="card" style="border-left:4px solid var(--amber);">
+        <div class="card-title">CA05 / CA10 · PII e Fraude Financeira <span class="badge badge-amber">T11 · T12 · T19</span></div>
+        <p style="font-size:12.5px; color:#334155; line-height:1.45;">
+          Enumeração sequencial e traversal expõem pedidos e arquivos (<code class="inline">CA05</code>); adulteração na recarga da carteira gera saldo indevido sem desembolso equivalente (<code class="inline">CA10</code>).
+        </p>
+      </div>
+    </div>
+
+    <div class="card" style="flex:1; padding:10px 14px;">
+      <div class="card-title" style="margin-bottom:6px;">Visão consolidada dos 10 casos de abuso e relação com STRIDE</div>
+      <table class="clean-table">
+        <thead>
+          <tr>
+            <th style="width:70px;">ID</th>
+            <th style="width:240px;">Caso de abuso</th>
+            <th style="width:180px;">Ator malicioso</th>
+            <th>Vetor explorado</th>
+            <th style="width:170px;">Categorias / Ameaça</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono"><strong>CA01</strong></td><td>Auto-atribuição de perfil Admin</td><td>Atacante externo</td><td>Mass Assignment de <code class="inline">role=admin</code> em <code class="inline">/register</code></td><td class="mono">EoP (T18)</td></tr>
+          <tr><td class="mono"><strong>CA02</strong></td><td>Bypass de login por SQLi</td><td>Atacante externo</td><td>Injeção SQL no campo <code class="inline">username</code> em <code class="inline">/login</code></td><td class="mono">S · T (T01)</td></tr>
+          <tr><td class="mono"><strong>CA03</strong></td><td>Extração via UNION SQLi</td><td>Visitante malicioso</td><td>Interpolação SQL em <code class="inline">/search?q=</code></td><td class="mono">I · T (T04)</td></tr>
+          <tr><td class="mono"><strong>CA04</strong></td><td>Execução remota (RCE) via SSTI</td><td>Vendedor cadastrado</td><td>Payload EJS em <code class="inline">/seller/preview</code></td><td class="mono">T · EoP (T03)</td></tr>
+          <tr><td class="mono"><strong>CA05</strong></td><td>Acesso indevido a pedidos/faturas</td><td>Usuário / Visitante</td><td>IDOR sequencial e traversal em <code class="inline">/track</code> / <code class="inline">/invoice</code></td><td class="mono">I (T11, T12)</td></tr>
+          <tr><td class="mono"><strong>CA06</strong></td><td>Forja de sessão com chave fraca</td><td>Atacante externo</td><td>Coleta de segredo em <code class="inline">/debug/info</code></td><td class="mono">I · S (T02, T09)</td></tr>
+          <tr><td class="mono"><strong>CA07</strong></td><td>Stored XSS via avatar SVG</td><td>Comprador / Vendedor</td><td>Upload de <code class="inline">.svg</code> com <code class="inline">&lt;script&gt;</code> em <code class="inline">/uploads/</code></td><td class="mono">T (T05)</td></tr>
+          <tr><td class="mono"><strong>CA08</strong></td><td>Força bruta em código OTP 2FA</td><td>Atacante com e-mail</td><td>Envio massivo de códigos em <code class="inline">POST /verify-otp</code></td><td class="mono">D · EoP (T15)</td></tr>
+          <tr><td class="mono"><strong>CA09</strong></td><td>Prompt Injection e DOM XSS na IA</td><td>Vendedor cadastrado</td><td>Instrução adversária na descrição consumida pelo LLM</td><td class="mono">T · I (T14)</td></tr>
+          <tr><td class="mono"><strong>CA10</strong></td><td>Manipulação de saldo na carteira</td><td>Comprador cadastrado</td><td>Adulteração de <code class="inline">credited_amount</code> na recarga</td><td class="mono">EoP · T (T19)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="progress-track"><div class="progress-fill" style="width:28.6%;"></div></div>
+</section>
+
+<!-- ==================== SLIDE 5: RISCOS & NIST CSF 2.0 ==================== -->
+<section class="slide">
+  <div class="topbar">
+    <div class="block-tag"><span class="block-dot"></span>Bloco 1 · Pessoa X · Etapa 2</div>
+    <div class="slide-num">05 / 14</div>
+  </div>
+
+  <div class="slide-header">
+    <h2 class="slide-title">Priorização de riscos e estratégia NIST CSF 2.0</h2>
+    <p class="slide-subtitle">As 20 ameaças originaram 20 riscos (<code class="inline">R01–R20</code>) avaliados por <code class="inline">Probabilidade × Impacto</code>, priorizados pela filosofia Exploit Severity First.</p>
+  </div>
+
+  <div class="content grid-2-img" style="align-items:stretch;">
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div class="card">
+        <div class="card-title">Matriz de Calor 4×4 e distribuição <span class="badge badge-red">10 Críticos · 7 Altos · 3 Médios</span></div>
+        <div class="matrix" style="margin-top:4px;">
+          <div class="m-hdr">P \ I</div>
+          <div class="m-hdr">1 · Baixo</div>
+          <div class="m-hdr">2 · Mod.</div>
+          <div class="m-hdr">3 · Alto</div>
+          <div class="m-hdr">4 · Muito Alto</div>
+
+          <div class="m-hdr">4 · Alta</div>
+          <div class="m-cell m-med">4</div><div class="m-cell m-high">8</div><div class="m-cell m-crit">12 (2)</div><div class="m-cell m-crit">16 (3)</div>
+
+          <div class="m-hdr">3 · Méd-Alta</div>
+          <div class="m-cell m-low">3</div><div class="m-cell m-med">6 (3)</div><div class="m-cell m-high">9 (4)</div><div class="m-cell m-crit">12 (5)</div>
+
+          <div class="m-hdr">2 · Méd-Bx</div>
+          <div class="m-cell m-low">2</div><div class="m-cell m-med">4</div><div class="m-cell m-med">6</div><div class="m-cell m-high">8 (2)</div>
+
+          <div class="m-hdr">1 · Baixa</div>
+          <div class="m-cell m-low">1</div><div class="m-cell m-low">2</div><div class="m-cell m-low">3</div><div class="m-cell m-med">4</div>
+        </div>
+      </div>
+
+      <div class="card" style="flex:1;">
+        <div class="card-title">Estratégia híbrida e funções NIST dominantes</div>
+        <ul class="clean">
+          <li><strong>Reduzir (19 riscos):</strong> controles técnicos de código, auth, RBAC e guardrails na IA.</li>
+          <li><strong>Evitar (VulnBank):</strong> descontinuar integração com o gateway externo vulnerável.</li>
+          <li><strong>Compartilhar (R05):</strong> delegar recarga da carteira a gateway PCI-DSS Level 1 com webhooks HMAC, somado a transações atômicas internas.</li>
+          <li><strong>NIST CSF 2.0:</strong> funções <code class="inline">Protect</code> e <code class="inline">Detect</code> concentram a maior densidade de controles, apoiadas por <code class="inline">Govern</code>, <code class="inline">Identify</code>, <code class="inline">Respond</code> e <code class="inline">Recover</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+      <div>
+        <div class="card-title">Top 9 riscos críticos selecionados por eixo de execução</div>
+        <table class="clean-table" style="margin-top:4px;">
+          <thead>
+            <tr><th style="width:52px;">ID</th><th style="width:56px;">P×I</th><th>Risco prioritário</th><th style="width:118px;">Eixo</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono"><strong>R10</strong></td><td class="mono"><span class="badge badge-red">16</span></td><td>RCE via SSTI em customização de vitrine (<code class="inline">T03</code>)</td><td>AppSec</td></tr>
+            <tr><td class="mono"><strong>R07</strong></td><td class="mono"><span class="badge badge-red">16</span></td><td>SQL Injection no catálogo e cadastro (<code class="inline">T01/T04</code>)</td><td>AppSec</td></tr>
+            <tr><td class="mono"><strong>R06</strong></td><td class="mono"><span class="badge badge-red">12</span></td><td>Upload malicioso / Web Shell (<code class="inline">T05/T12</code>)</td><td>AppSec</td></tr>
+            <tr><td class="mono"><strong>R01</strong></td><td class="mono"><span class="badge badge-red">16</span></td><td>Força bruta em OTP / bypass de 2FA (<code class="inline">T15</code>)</td><td>DevSecOps</td></tr>
+            <tr><td class="mono"><strong>R02</strong></td><td class="mono"><span class="badge badge-red">12</span></td><td>Forja de sessão por segredo fraco (<code class="inline">T02/T09</code>)</td><td>DevSecOps</td></tr>
+            <tr><td class="mono"><strong>R19</strong></td><td class="mono"><span class="badge badge-red">12</span></td><td>Falha de RBAC em rotas <code class="inline">/admin</code> (<code class="inline">T18+</code>)</td><td>DevSecOps</td></tr>
+            <tr><td class="mono"><strong>R05</strong></td><td class="mono"><span class="badge badge-red">12</span></td><td>Race Condition na carteira digital (<code class="inline">T19+</code>)</td><td>Gov. / Finanças</td></tr>
+            <tr><td class="mono"><strong>R08</strong></td><td class="mono"><span class="badge badge-red">12</span></td><td>Ausência de trilhas de auditoria (<code class="inline">T08/T10</code>)</td><td>Gov. / Finanças</td></tr>
+            <tr><td class="mono"><strong>R11</strong></td><td class="mono"><span class="badge badge-red">12</span></td><td>IDOR em faturas e dados pessoais (<code class="inline">T11/T12</code>)</td><td>Gov. / Finanças</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="font-size:11.5px; color:var(--text-muted); border-top:1px solid var(--border); padding-top:8px;">
+        <strong>Onda 1 → 4:</strong> bloqueio de RCE/SQLi → blindagem de Auth/Sessão/Carteira → proteção de PII/IA → hardening de container e logs.
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-track"><div class="progress-fill" style="width:35.7%;"></div></div>
+</section>
+
+<!-- ==================== SLIDE 6: REQUISITOS E DECISOES ==================== -->
+<section class="slide">
+  <div class="topbar">
+    <div class="block-tag"><span class="block-dot block-dot--b2"></span>Bloco 2 · Pessoa Y · Etapa 3</div>
+    <div class="slide-num">06 / 14</div>
+  </div>
+
+  <div class="slide-header">
+    <h2 class="slide-title">Requisitos de segurança (RS01–RS09) e decisões (D01–D09)</h2>
+    <p class="slide-subtitle">Nove requisitos verificáveis e nove decisões arquiteturais mapeados para CWE, OWASP Top 10 (2021) e ASVS, distribuídos em três eixos.</p>
+  </div>
+
+  <div class="content grid-3">
+    <div class="card" style="display:flex; flex-direction:column; gap:10px; border-top:3px solid #0284C7;">
+      <div class="card-title">Eixo AppSec <span class="badge badge-blue">D01–D03</span></div>
+      <div class="card--muted">
+        <div class="mono" style="font-size:12px; font-weight:600; color:#0369A1;">RS01 / D01 · R10 · CWE-1336 · A03</div>
+        <div style="font-size:12.5px; margin-top:3px; color:#1E293B; line-height:1.38;">Banir <code class="inline">ejs.render</code> em entradas de loja; restringir vitrines a estilos validados por JSON Schema.</div>
+      </div>
+      <div class="card--muted">
+        <div class="mono" style="font-size:12px; font-weight:600; color:#0369A1;">RS02 / D02 · R07 · CWE-89 · A03</div>
+        <div style="font-size:12.5px; margin-top:3px; color:#1E293B; line-height:1.38;">Centralizar consultas em DAL que admita apenas Prepared Statements com placeholders <code class="inline">?</code>.</div>
+      </div>
+      <div class="card--muted">
+        <div class="mono" style="font-size:12px; font-weight:600; color:#0369A1;">RS03 / D03 · R06 · CWE-434 · A04</div>
+        <div style="font-size:12.5px; margin-top:3px; color:#1E293B; line-height:1.38;">Validar magic bytes reais, sanitizar nome com <code class="inline">path.basename</code> e salvar em diretório <code class="inline">noexec</code>.</div>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex; flex-direction:column; gap:10px; border-top:3px solid var(--accent);">
+      <div class="card-title">Eixo DevSecOps &amp; Auth <span class="badge badge-blue">D04–D06</span></div>
+      <div class="card--muted">
+        <div class="mono" style="font-size:12px; font-weight:600; color:var(--accent);">RS04 / D04 · R01 · CWE-307 · A07</div>
+        <div style="font-size:12.5px; margin-top:3px; color:#1E293B; line-height:1.38;">OTP 6 dígitos via <code class="inline">crypto.randomInt(100000, 1000000)</code>, validade 5 min e lockout de 15 min após 3 falhas (429).</div>
+      </div>
+      <div class="card--muted">
+        <div class="mono" style="font-size:12px; font-weight:600; color:var(--accent);">RS05 / D05 · R02 · CWE-798 · A02</div>
+        <div style="font-size:12.5px; margin-top:3px; color:#1E293B; line-height:1.38;">Chave <code class="inline">SESSION_SECRET</code> de 256 bits via env/cofre; cookies com <code class="inline">HttpOnly</code>, <code class="inline">SameSite=Strict</code> e <code class="inline">Secure</code>.</div>
+      </div>
+      <div class="card--muted">
+        <div class="mono" style="font-size:12px; font-weight:600; color:var(--accent);">RS06 / D06 · R19 · CWE-862 · A01</div>
+        <div style="font-size:12.5px; margin-top:3px; color:#1E293B; line-height:1.38;">Middleware RBAC centralizado em <code class="inline">/admin/*</code> com negação por padrão, HTTP 403 e registro de tentativa.</div>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex; flex-direction:column; gap:10px; border-top:3px solid var(--green);">
+      <div class="card-title">Eixo Governança &amp; Finanças <span class="badge badge-green">D07–D09</span></div>
+      <div class="card--muted">
+        <div class="mono" style="font-size:12px; font-weight:600; color:var(--green);">RS07 / D07 · R05 · CWE-362 · A04</div>
+        <div style="font-size:12.5px; margin-top:3px; color:#1E293B; line-height:1.38;">Operações da carteira em camada transacional atômica/ACID com idempotência contra concorrência.</div>
+      </div>
+      <div class="card--muted">
+        <div class="mono" style="font-size:12px; font-weight:600; color:var(--green);">RS08 / D08 · R08 · CWE-778 · A09</div>
+        <div style="font-size:12.5px; margin-top:3px; color:#1E293B; line-height:1.38;">Auditoria append-only de eventos críticos com usuário, timestamp UTC, IP e ação sem expor segredos.</div>
+      </div>
+      <div class="card--muted">
+        <div class="mono" style="font-size:12px; font-weight:600; color:var(--green);">RS09 / D09 · R11 · CWE-639 · A01</div>
+        <div style="font-size:12.5px; margin-top:3px; color:#1E293B; line-height:1.38;">Checar posse do recurso pelo <code class="inline">user_id</code> autenticado antes de retornar pedidos ou faturas (HTTP 403).</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-track"><div class="progress-fill" style="width:42.8%;"></div></div>
+</section>
+
+<!-- ==================== SLIDE 7: DIAGRAMA ARQUITETURA (FULL PAGE) ==================== -->
+<section class="slide">
+  <div class="topbar">
+    <div class="block-tag"><span class="block-dot block-dot--b2"></span>Bloco 2 · Pessoa Y · Etapa 3</div>
+    <div class="slide-num">07 / 14</div>
+  </div>
+
+  <div class="slide-header" style="margin-bottom:8px;">
+    <h2 class="slide-title">Arquitetura segura proposta (estado-alvo)</h2>
+    <p class="slide-subtitle">Posicionamento dos controles <code class="inline">RS01–RS09</code>, separação por fronteiras de confiança (<code class="inline">TB1–TB3</code>) e substituição do VulnBank por gateway PCI-DSS.</p>
+  </div>
+
+  <div class="diagram-stage">
+    <img src="../images/etapa3_arquitetura_segura_horizontal.svg" alt="Diagrama horizontal da Arquitetura Segura do PwnShop">
+  </div>
+
+  <div class="progress-track"><div class="progress-fill" style="width:50%;"></div></div>
+</section>
+
+<!-- ==================== SLIDE 8: CODIGO SEGURO — AUTH, SESSAO, RBAC ==================== -->
+<section class="slide">
+  <div class="topbar">
+    <div class="block-tag"><span class="block-dot block-dot--b2"></span>Bloco 2 · Pessoa Y · Etapa 4</div>
+    <div class="slide-num">08 / 14</div>
+  </div>
+
+  <div class="slide-header">
+    <h2 class="slide-title">Código seguro: autenticação, sessão e RBAC</h2>
+    <p class="slide-subtitle">Práticas 3, 4 e 5 implementadas em <code class="inline">src/app.js</code> e verificadas pelos testes <code class="inline">TS05–TS10</code> após especificação prévia dos casos válidos e abusivos.</p>
+  </div>
+
+  <div class="content grid-2-wide">
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div class="card">
+        <div class="card-title">Prática 3 · 2FA/OTP e Anti-Brute-Force <span class="badge badge-blue">RS04 / R01</span></div>
+        <ul class="clean">
+          <li><strong>Antes:</strong> <code class="inline">Math.random()</code> (PRNG previsível), TTL de 10 min e zero limite de tentativas.</li>
+          <li><strong>Depois:</strong> <code class="inline">crypto.randomInt(100000, 1000000)</code>, validade de 5 min e lockout de 15 min após 3 falhas consecutivas (<code class="inline">HTTP 429</code> + <code class="inline">OTP_LOCKOUT_TRIGGERED</code> sem logar o token).</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Prática 4 · Middleware RBAC em /admin <span class="badge badge-blue">RS06 / R19</span></div>
+        <ul class="clean">
+          <li><strong>Antes:</strong> verificação isolada por rota redirecionando silenciosamente para login.</li>
+          <li><strong>Depois:</strong> middleware centralizado <code class="inline">app.use('/admin', ...)</code> com <em>deny-by-default</em>: perfis comuns recebem <code class="inline">HTTP 403</code> (<code class="inline">403.ejs</code>) e evento <code class="inline">UNAUTHORIZED_ADMIN_ACCESS</code>.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Prática 5 · Segredo de Sessão e Cookies <span class="badge badge-blue">RS05 / R02</span></div>
+        <ul class="clean">
+          <li>Remoção de <code class="inline">weak-secret-123</code>; exigência de <code class="inline">SESSION_SECRET</code> 256 bits (<em>fail-fast</em> em produção) + <code class="inline">HttpOnly</code>, <code class="inline">SameSite=Strict</code> e <code class="inline">saveUninitialized: false</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div class="img-frame" style="flex:1; padding:8px 12px;">
+        <img src="assets/otp-lockout-crop.png" alt="Tela de lockout OTP com 3 tentativas incorretas" style="max-height:315px;">
+        <div class="img-caption">Evidência em tela (<code class="inline">TS06</code>): bloqueio de 15 minutos após a 3ª tentativa incorreta em <code class="inline">/verify-otp</code>.</div>
+      </div>
+
+      <div class="card--muted" style="padding:10px 14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span style="font-size:13px; font-weight:600;">Suíte automatizada: <code class="inline">tests/test-etapa4-vinicio.js</code></span>
+          <span class="badge badge-green">7 / 7 PASS (100%)</span>
+        </div>
+        <div style="font-size:11.8px; color:#334155; line-height:1.4;">
+          <code class="inline">TS05-A/B</code> (entropia CSPRNG e TTL 5 min) · <code class="inline">TS06</code> (lockout HTTP 429) · <code class="inline">TS07/08</code> (RBAC 200 vs. 403) · <code class="inline">TS09/10</code> (256-bit e flags). <em>Nota: testes unitários isolados da lógica sem MySQL ativo.</em>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-track"><div class="progress-fill" style="width:57.1%;"></div></div>
+</section>
+
+<!-- ==================== SLIDE 9: CODIGO SEGURO — IDOR, CARTEIRA, TESTES ==================== -->
+<section class="slide">
+  <div class="topbar">
+    <div class="block-tag"><span class="block-dot block-dot--b2"></span>Bloco 2 · Pessoa Y · Etapa 4</div>
+    <div class="slide-num">09 / 14</div>
+  </div>
+
+  <div class="slide-header">
+    <h2 class="slide-title">Código seguro: autorização em pedidos, carteira e testes</h2>
+    <p class="slide-subtitle">Práticas 1 e 2 implementadas pelo eixo Governança &amp; Finanças, somando 5 práticas entregues no projeto (acima do mínimo de 2 exigido).</p>
+  </div>
+
+  <div class="content grid-2-wide">
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div class="card">
+        <div class="card-title">Prática 1 · Controle de IDOR em /order/:id <span class="badge badge-green">RS09 / R11</span></div>
+        <ul class="clean">
+          <li><strong>Vulnerável:</strong> consulta pelo ID do pedido (<code class="inline">GET /order/24</code>) retornava dados de terceiros com <code class="inline">HTTP 200</code> (<code class="inline">TS02</code>).</li>
+          <li><strong>Corrigido:</strong> query exige <code class="inline">WHERE o.id = ? AND o.user_id = ?</code> e retorna <code class="inline">HTTP 403</code> via <code class="inline">403.ejs</code> caso não pertença ao usuário autenticado.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Prática 2 · Concorrência na carteira <span class="badge badge-green">RS07 / R05</span></div>
+        <ul class="clean">
+          <li><strong>Vulnerável (<code class="inline">TS03</code>):</strong> <code class="inline">SELECT</code> + cálculo + <code class="inline">UPDATE</code> separados permitiam <em>Lost Update</em> (saldo ₦1.000 + ₦500 + ₦300 resultava em <strong>₦1.300</strong>).</li>
+          <li><strong>Corrigido (<code class="inline">TS04</code>):</strong> incremento atômico direto no MySQL (<code class="inline">wallet_amount = wallet_amount + ?</code>) preserva integralmente <strong>₦1.800</strong> (testado na rota do lab, mantendo o banimento do VulnBank no estado-alvo).</li>
+        </ul>
+      </div>
+
+      <div class="card--muted" style="padding:10px 14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span style="font-size:13px; font-weight:600;">Simulação concorrente: <code class="inline">tests/test-etapa4-alessandro.js</code></span>
+          <span class="badge badge-green">3 / 3 PASS (0 FAIL)</span>
+        </div>
+        <div style="font-size:11.8px; color:#334155; line-height:1.4;">
+          Barreira assíncrona reproduz <em>Lost Update</em> de ₦500 antes da correção e ₦0 perdido após incremento atômico. <strong>Backlog AppSec:</strong> <code class="inline">RS01–RS03</code> seguem priorizados para remediação.
+        </div>
+      </div>
+    </div>
+
+    <div class="img-frame" style="padding:10px;">
+      <img src="../evidencias/etapa-4/RS09/acesso_negado.png" alt="Tela HTTP 403 ao tentar acessar /order/24 de outro usuário">
+      <div class="img-caption">Evidência real após correção (<code class="inline">TS02</code>): tentativa de acesso ao pedido <code class="inline">/order/24</code> por outro usuário bloqueada com HTTP 403 Forbidden.</div>
+    </div>
+  </div>
+
+  <div class="progress-track"><div class="progress-fill" style="width:64.3%;"></div></div>
+</section>
+
+<!-- ==================== SLIDE 10: VERIFICACAO OWASP ZAP ==================== -->
+<section class="slide">
+  <div class="topbar">
+    <div class="block-tag"><span class="block-dot block-dot--b3"></span>Bloco 3 · Pessoa Z · Etapa 5</div>
+    <div class="slide-num">10 / 14</div>
+  </div>
+
+  <div class="slide-header">
+    <h2 class="slide-title">Verificação automatizada com OWASP ZAP</h2>
+    <p class="slide-subtitle">Sessão única automatizada (Spider + Active/Passive Scan) sem autenticação em <code class="inline">http://localhost:3000</code> (ZAP 2.17.0, 03/11/2026).</p>
+  </div>
+
+  <div class="content" style="gap:10px;">
+    <div class="kpi-row" style="margin-bottom:0;">
+      <div class="kpi-box"><div class="kpi-val">59</div><div class="kpi-lbl">Endpoints mapeados (91% GET)</div></div>
+      <div class="kpi-box"><div class="kpi-val">11</div><div class="kpi-lbl">Alertas: 1 Alto · 4 Médios · 3 Bx · 3 Info</div></div>
+      <div class="kpi-box"><div class="kpi-val" style="color:var(--red);">91%</div><div class="kpi-lbl">Respostas HTTP 4xx (scan sem 2FA)</div></div>
+      <div class="kpi-box"><div class="kpi-val" style="color:var(--accent);">A01–A03</div><div class="kpi-lbl">Recorte de hardening HTTP (A05)</div></div>
+    </div>
+
+    <div class="grid-2-wide" style="flex:1; min-height:0;">
+      <div class="card" style="padding:12px 14px; display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="card-title">Três achados analisados e correções propostas</div>
+          <table class="clean-table">
+            <thead>
+              <tr><th style="width:44px;">ID</th><th style="width:155px;">Alerta ZAP</th><th style="width:74px;">Risco</th><th>Impacto e correção proposta</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono"><strong>A01</strong></td>
+                <td><strong>CSP Header Not Set</strong><br><span class="mono" style="font-size:10.5px; color:#64748B;">CWE-693 · A05</span></td>
+                <td class="mono"><strong>R13</strong></td>
+                <td>Amplia exposição a XSS; aplicar <code class="inline">Content-Security-Policy</code> restritiva via <code class="inline">helmet</code>.</td>
+              </tr>
+              <tr>
+                <td class="mono"><strong>A02</strong></td>
+                <td><strong>Anti-clickjacking Ausente</strong><br><span class="mono" style="font-size:10.5px; color:#64748B;">CWE-1021 · A05</span></td>
+                <td class="mono"><strong>T17</strong></td>
+                <td>Permite embutir páginas em <code class="inline">&lt;iframe&gt;</code>; configurar <code class="inline">X-Frame-Options: SAMEORIGIN</code> e <code class="inline">frame-ancestors</code>.</td>
+              </tr>
+              <tr>
+                <td class="mono"><strong>A03</strong></td>
+                <td><strong>X-Content-Type-Options</strong><br><span class="mono" style="font-size:10.5px; color:#64748B;">CWE-693 · A05</span></td>
+                <td class="mono"><strong>R06/T05</strong></td>
+                <td>Permite MIME sniffing pelo navegador; configurar <code class="inline">X-Content-Type-Options: nosniff</code> globalmente.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card--muted" style="padding:10px 12px; border-left:4px solid var(--amber);">
+          <div style="font-size:12.5px; font-weight:600; color:#78350F; margin-bottom:3px;">Triagem do restante do relatório e limitações</div>
+          <div style="font-size:11.6px; color:#334155; line-height:1.38;">
+            <strong>Alerta Alto — SQLi (<code class="inline">POST /register</code>, CWE-89):</strong> confirma empiricamente <code class="inline">R07 / RS02</code> (backlog AppSec). Demais alertas incluem Anti-CSRF (<code class="inline">T17</code>), SRI e <code class="inline">X-Powered-By</code>; ruídos como <em>Unix Timestamp</em> e CSP em <code class="inline">404 /sitemap.xml</code> mostram a necessidade de revisão humana.
+          </div>
+        </div>
+      </div>
+
+      <div class="img-frame" style="padding:10px;">
+        <img src="assets/zap-alerts-crop.png" alt="Árvore de 11 alertas identificados no OWASP ZAP" style="max-height:310px;">
+        <div class="img-caption">Recorte da sessão OWASP ZAP (<code class="inline">05-relatorio-zap-completo.pdf</code>): 11 alertas categorizados por severidade.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-track"><div class="progress-fill" style="width:71.4%;"></div></div>
+</section>
+
+<!-- ==================== SLIDE 11: MONITORAMENTO E DETECCAO ==================== -->
+<section class="slide">
+  <div class="topbar">
+    <div class="block-tag"><span class="block-dot block-dot--b3"></span>Bloco 3 · Pessoa Z · Etapa 6</div>
+    <div class="slide-num">11 / 14</div>
+  </div>
+
+  <div class="slide-header">
+    <h2 class="slide-title">Monitoramento e detecção de intrusões</h2>
+    <p class="slide-subtitle">Enquanto a prevenção barra ataques conhecidos antes do impacto, a detecção identifica comportamentos anômalos em operação (<code class="inline">RD01–RD03</code>).</p>
+  </div>
+
+  <div class="content" style="gap:14px;">
+    <div class="card--muted" style="display:flex; justify-content:space-between; align-items:center; padding:10px 16px;">
+      <div style="font-size:13px; color:#1E293B;">
+        <strong>Eventos registrados (<code class="inline">audit_log</code>):</strong> Autenticação (<code class="inline">LOGIN_FAILED</code>, <code class="inline">OTP_*</code>), Acesso (<code class="inline">HTTP 403</code>), Carteira (<code class="inline">WALLET_TOPUP_*</code>), Erros/SQLi e Privilégios.
+      </div>
+      <span class="badge badge-green">Zero senhas, OTP ou cartões nos logs</span>
+    </div>
+
+    <div class="grid-3" style="flex:1;">
+      <div class="card" style="display:flex; flex-direction:column; gap:7px; border-top:3px solid var(--accent);">
+        <div class="card-title">RD01 · Força Bruta &amp; OTP <span class="badge badge-red">R01</span></div>
+        <div style="font-size:12px; color:var(--text-muted);">Fonte: <code class="inline">audit_log</code> (<code class="inline">LOGIN_FAILED</code>, <code class="inline">OTP_*</code>)</div>
+        <div style="font-size:12.5px; color:#1E293B; line-height:1.42;">
+          <strong>Condição:</strong> ≥ 5 falhas de login para a mesma conta em 5 min <strong>ou</strong> disparo de <code class="inline">OTP_LOCKOUT_TRIGGERED</code> (3 falhas em <code class="inline">/verify-otp</code>) / tentativas bloqueadas.
+        </div>
+        <div style="font-size:12.5px; color:#1E293B; line-height:1.42; margin-top:auto; padding-top:8px; border-top:1px solid var(--border);">
+          <strong>Resposta inicial:</strong> alertar equipe, registrar IP de origem e manter bloqueio de 15 min (<code class="inline">RS04</code>).
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; gap:7px; border-top:3px solid #0284C7;">
+        <div class="card-title">RD02 · Acesso Indevido (IDOR) <span class="badge badge-red">R11</span></div>
+        <div style="font-size:12px; color:var(--text-muted);">Fonte: logs HTTP e autorização (<code class="inline">403</code>)</div>
+        <div style="font-size:12.5px; color:#1E293B; line-height:1.42;">
+          <strong>Condição:</strong> ≥ 3 tentativas negadas de acesso a pedidos ou faturas pertencentes a terceiros em janela de 5 min.
+        </div>
+        <div style="font-size:12.5px; color:#1E293B; line-height:1.42; margin-top:auto; padding-top:8px; border-top:1px solid var(--border);">
+          <strong>Resposta inicial:</strong> gerar alerta de possível exploração de IDOR, preservar requisições e encaminhar à triagem.
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; gap:7px; border-top:3px solid var(--green);">
+        <div class="card-title">RD03 · Anomalia Financeira <span class="badge badge-red">R05</span></div>
+        <div style="font-size:12px; color:var(--text-muted);">Fonte: histórico e movimentações da carteira</div>
+        <div style="font-size:12.5px; color:#1E293B; line-height:1.42;">
+          <strong>Condição:</strong> mesma chave de idempotência efetivada &gt; 1 vez, divergência saldo vs. histórico, ou rajada na mesma carteira em 1 min.
+        </div>
+        <div style="font-size:12.5px; color:#1E293B; line-height:1.42; margin-top:auto; padding-top:8px; border-top:1px solid var(--border);">
+          <strong>Resposta inicial:</strong> alertar e preservar registros; se triagem confirmar inconsistência, suspender movimentações da carteira.
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:12px 16px;">
+      <div style="font-size:12.5px; font-weight:600; color:var(--text-secondary); margin-bottom:8px;">Procedimento padrão após disparo de alerta (triagem antes da contenção severa)</div>
+      <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:10px; font-size:12px;">
+        <div class="card--muted" style="padding:8px 10px;"><strong>1. Registro</strong><br><span style="color:#475569;">Preservar eventos UTC, IP e recurso.</span></div>
+        <div class="card--muted" style="padding:8px 10px;"><strong>2. Análise</strong><br><span style="color:#475569;">Avaliar contexto e descartar falso positivo.</span></div>
+        <div class="card--muted" style="padding:8px 10px;"><strong>3. Contenção</strong><br><span style="color:#475569;">Bloqueio ou suspensão proporcional.</span></div>
+        <div class="card--muted" style="padding:8px 10px;"><strong>4. Investigação</strong><br><span style="color:#475569;">Mapear contas afetadas e causa raiz.</span></div>
+        <div class="card--muted" style="padding:8px 10px;"><strong>5. Correção</strong><br><span style="color:#475569;">Corrigir falha e validar recorrência.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-track"><div class="progress-fill" style="width:78.6%;"></div></div>
+</section>
+
+<!-- ==================== SLIDE 12: PIPELINE DEVSECOPS (FULL PAGE) ==================== -->
+<section class="slide">
+  <div class="topbar">
+    <div class="block-tag"><span class="block-dot block-dot--b3"></span>Bloco 3 · Pessoa Z · Etapa 7</div>
+    <div class="slide-num">12 / 14</div>
+  </div>
+
+  <div class="slide-header" style="margin-bottom:8px;">
+    <h2 class="slide-title">Pipeline DevSecOps proposto para o PwnShop</h2>
+    <p class="slide-subtitle">Integração contínua em oito etapas com quatro <em>Security Gates</em> de bloqueio e retorno das lições aprendidas ao planejamento.</p>
+  </div>
+
+  <div class="diagram-stage">
+    <img src="../images/etapa7_pipeline_devsecops_horizontal.svg" alt="Diagrama horizontal do Pipeline DevSecOps proposto para o PwnShop">
+  </div>
+
+  <div class="progress-track"><div class="progress-fill" style="width:85.7%;"></div></div>
+</section>
+
+<!-- ==================== SLIDE 13: SECURITY GATES E RASTREABILIDADE ==================== -->
+<section class="slide">
+  <div class="topbar">
+    <div class="block-tag"><span class="block-dot block-dot--b3"></span>Bloco 3 · Pessoa Z · Etapa 7</div>
+    <div class="slide-num">13 / 14</div>
+  </div>
+
+  <div class="slide-header">
+    <h2 class="slide-title">Critérios de bloqueio (Gates) e evidências do ciclo</h2>
+    <p class="slide-subtitle">Condições objetivas que impedem a continuidade do pipeline e separação clara entre artefatos já produzidos e automações futuras.</p>
+  </div>
+
+  <div class="content grid-2-wide">
+    <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+      <div>
+        <div class="card-title">Quatro condições que bloqueiam o pipeline <span class="badge badge-red">4 Gates</span></div>
+        <ol style="list-style:none; display:flex; flex-direction:column; gap:10px; margin-top:8px; font-size:13px; line-height:1.42; color:#334155;">
+          <li><strong>1. Teste de segurança reprovado:</strong> falha em cenários como acesso indevido a pedido/fatura (<code class="inline">TS02</code>) ou rota <code class="inline">/admin</code> (<code class="inline">TS08</code>).</li>
+          <li><strong>2. Vulnerabilidade crítica sem tratamento:</strong> achado crítico em SAST, SCA, DAST ou pentest sem correção ou mitigação validada.</li>
+          <li><strong>3. Segredo encontrado no repositório:</strong> chaves ou tokens exigem remoção e revogação/rotação imediata.</li>
+          <li><strong>4. Falha de configuração pós-implantação:</strong> erro em sessão, RBAC, headers HTTP (<code class="inline">CSP</code>, <code class="inline">nosniff</code>) ou segredos de ambiente.</li>
+        </ol>
+      </div>
+      <div class="card--muted" style="font-size:12px; color:#334155; border-left:4px solid var(--amber);">
+        <strong>Política de exceção:</strong> toda exceção exige registro de justificativa, responsável, controle compensatório e prazo de revisão (exceção não equivale a correção).
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Evidências produzidas vs. automação proposta</div>
+      <table class="clean-table" style="margin-top:4px;">
+        <thead>
+          <tr><th>Etapa do ciclo</th><th>Artefato / Evidência</th><th style="width:105px;">Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1. Planejamento</td><td>Modelagem STRIDE + Matriz NIST (<code class="inline">T01–20</code>, <code class="inline">R01–20</code>)</td><td><span class="badge badge-green">Produzido</span></td></tr>
+          <tr><td>2. Arquitetura</td><td><code class="inline">RS01–09</code>, <code class="inline">D01–09</code> e diagramas de arquitetura</td><td><span class="badge badge-green">Produzido</span></td></tr>
+          <tr><td>3. Código Seguro</td><td>5 práticas em <code class="inline">src/app.js</code> e mitigação <code class="inline">RS04–09</code></td><td><span class="badge badge-green">Produzido</span></td></tr>
+          <tr><td>4. Testes</td><td>Scripts <code class="inline">TS01–10</code> (7/7 + 3/3 aprovados) + prints</td><td><span class="badge badge-green">Produzido</span></td></tr>
+          <tr><td>5. SAST / SCA</td><td>Semgrep, Gitleaks e auditoria de dependências no CI</td><td><span class="badge badge-amber">Proposto CI</span></td></tr>
+          <tr><td>6. Verificação DAST</td><td>Sessão OWASP ZAP + triagem e relatório PDF</td><td><span class="badge badge-green">Produzido</span></td></tr>
+          <tr><td>7. Build e Deploy</td><td>Integridade de imagem e smoke tests pós-deploy</td><td><span class="badge badge-amber">Proposto CI</span></td></tr>
+          <tr><td>8. Operação</td><td>Roteiro de detecção <code class="inline">RD01–03</code> e fluxo de resposta</td><td><span class="badge badge-green">Produzido</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="progress-track"><div class="progress-fill" style="width:92.9%;"></div></div>
+</section>
+
+<!-- ==================== SLIDE 14: LICOES APRENDIDAS & FIM ==================== -->
+<section class="slide slide--dark">
+  <div class="topbar">
+    <div class="block-tag" style="color:#CBD5E1;"><span class="block-dot block-dot--b3"></span>Bloco 3 · Pessoa Z · Conclusão</div>
+    <div class="slide-num">14 / 14</div>
+  </div>
+
+  <div class="slide-header">
+    <h2 class="slide-title" style="color:#FFFFFF;">Lições aprendidas e encaminhamentos</h2>
+    <p class="slide-subtitle" style="color:#94A3B8;">Síntese da evolução do PwnShop da modelagem teórica à validação empírica e operação monitorada.</p>
+  </div>
+
+  <div class="content" style="justify-content:space-between; gap:18px;">
+    <div class="grid-3">
+      <div style="background:rgba(255,255,255,0.05); border:1px solid var(--border-dark); border-radius:10px; padding:18px 20px;">
+        <div class="mono" style="font-size:11.5px; color:#93C5FD; font-weight:600;">01 · PRIORIZAÇÃO</div>
+        <h3 style="font-size:16.5px; font-weight:600; color:#FFFFFF; margin:8px 0;">Modelagem orienta o esforço</h3>
+        <p style="font-size:13.5px; color:#CBD5E1; line-height:1.48;">
+          Cruzar STRIDE com critérios P×I no NIST CSF 2.0 permitiu atacar primeiro RCE, injeções, autenticação e falhas financeiras, além de decidir pelo banimento do VulnBank.
+        </p>
+      </div>
+
+      <div style="background:rgba(255,255,255,0.05); border:1px solid var(--border-dark); border-radius:10px; padding:18px 20px;">
+        <div class="mono" style="font-size:11.5px; color:#7DD3FC; font-weight:600;">02 · EVIDÊNCIA E TRIAGEM</div>
+        <h3 style="font-size:16.5px; font-weight:600; color:#FFFFFF; margin:8px 0;">Controles exigem validação</h3>
+        <p style="font-size:13.5px; color:#CBD5E1; line-height:1.48;">
+          Testes definidos antes do código e a análise crítica do OWASP ZAP comprovaram as correções aplicadas e expuseram limitações reais (91% de 4xx sem 2FA e backlog <code style="background:rgba(255,255,255,0.1); border:none; color:#F8FAFC; padding:1px 5px; border-radius:4px;">RS01–03</code>).
+        </p>
+      </div>
+
+      <div style="background:rgba(255,255,255,0.05); border:1px solid var(--border-dark); border-radius:10px; padding:18px 20px;">
+        <div class="mono" style="font-size:11.5px; color:#6EE7B7; font-weight:600;">03 · OPERAÇÃO CONTÍNUA</div>
+        <h3 style="font-size:16.5px; font-weight:600; color:#FFFFFF; margin:8px 0;">Segurança não termina no deploy</h3>
+        <p style="font-size:13.5px; color:#CBD5E1; line-height:1.48;">
+          Trilhas <code style="background:rgba(255,255,255,0.1); border:none; color:#F8FAFC; padding:1px 5px; border-radius:4px;">audit_log</code> íntegras, regras <code style="background:rgba(255,255,255,0.1); border:none; color:#F8FAFC; padding:1px 5px; border-radius:4px;">RD01–03</code> e gates de CI/CD transformam correções pontuais em ciclo recorrente de melhoria.
+        </p>
+      </div>
+    </div>
+
+    <div style="background:rgba(59,130,246,0.12); border:1px solid rgba(96,165,250,0.28); border-radius:10px; padding:16px 20px; text-align:center;">
+      <div style="font-size:13px; color:#93C5FD; font-weight:600; margin-bottom:6px;">Ciclo contínuo de engenharia de software seguro</div>
+      <div class="mono" style="font-size:13px; color:#FFFFFF; font-weight:500; white-space:nowrap;">
+        Planejar (STRIDE / NIST) → Projetar (Arquitetura) → Implementar (Testes + Código) → Verificar (ZAP / SAST) → Operar (Logs / Regras) → Aprender
+      </div>
+    </div>
+
+    <div style="display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--border-dark); padding-top:16px;">
+      <div>
+        <div style="font-size:24px; font-weight:600; color:#FFFFFF;">Obrigado · Perguntas e discussão</div>
+        <div style="font-size:13.5px; color:#94A3B8; margin-top:3px;">Próximos passos técnicos: remediar backlog AppSec (<code class="mono" style="color:#CBD5E1;">RS01–RS03</code>), automatizar SAST/SCA e executar ZAP autenticado.</div>
+      </div>
+      <div class="mono" style="font-size:12.5px; color:#CBD5E1; background:rgba(255,255,255,0.05); border:1px solid var(--border-dark); padding:8px 14px; border-radius:6px;">
+        github.com/vinicio-silva/pwnshop-mestrado
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

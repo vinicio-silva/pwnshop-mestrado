@@ -161,7 +161,7 @@ flowchart TB
 | **Serviço de Faturas** | Verificação de autorização no backend antes de recuperar ou disponibilizar faturas | R11 / RS09 | Governança, Finanças & AI Security (Alessandro) |
 | **Gateway PCI-DSS** | Substitui o VulnBank; recarga da carteira via webhooks assinados criptograficamente com HMAC | Estratégia Evitar/Compartilhar | Governança (Alessandro) |
 
-> **Arquivos do Diagrama:** O código-fonte está disponível em [`docs/images/etapa3_arquitetura_segura.mmd`](images/etapa3_arquitetura_segura.mmd) e a imagem vetorial renderizada em [`docs/images/etapa3_arquitetura_segura.svg`](images/etapa3_arquitetura_segura.svg).
+> **Arquivos do Diagrama:** O código-fonte está disponível em [`docs/images/etapa3_arquitetura_segura.mmd`](images/etapa3_arquitetura_segura.mmd), a imagem vetorial original em [`docs/images/etapa3_arquitetura_segura.svg`](images/etapa3_arquitetura_segura.svg) e a versão horizontal panorâmica para apresentação em [`docs/images/etapa3_arquitetura_segura_horizontal.svg`](images/etapa3_arquitetura_segura_horizontal.svg).
 
 ---
 
