@@ -1,7 +1,7 @@
 # Etapa 7 — DevSecOps e Apresentação Final
 
-**Programa:** Pós-Graduação em Ciência da Computação / Informática — Mestrado  
-**Disciplina:** Tópicos Especiais em Segurança de Software  
+**Programa:** Pós-Graduação em Ciência da Computação (PPGCO) — FACOM / Universidade Federal de Uberlândia (UFU)  
+**Disciplina:** PGC308F — Engenharia de Software Seguro (2026)  
 **Sistema analisado:** PwnShop (E-Commerce Multi-Vendor Marketplace)  
 **Repositório oficial:** [https://github.com/vinicio-silva/pwnshop-mestrado.git](https://github.com/vinicio-silva/pwnshop-mestrado.git)
 
@@ -32,7 +32,7 @@ Este roteiro também servirá de base para a apresentação em slides e para a g
 | **5. Análise de código e dependências** | Incorporar análise estática (SAST), busca de segredos e análise de dependências (SCA). Ferramentas como Semgrep, Gitleaks e auditoria das dependências do projeto podem ser avaliadas. | A Etapa 2 propõe verificações como Semgrep e Gitleaks; os resultados dessas análises ainda devem ser produzidos para compor evidência de execução. | Segredo detectado ou vulnerabilidade crítica em dependência sem correção, mitigação ou exceção documentada bloqueia a continuidade. |
 | **6. Verificação dinâmica** | Executar DAST ou pentest autorizado em ambiente controlado e analisar os achados. | [Etapa 5 — verificação com OWASP ZAP](../etapa-5-verificacao-vulnerabilidades.md) e evidências em [evidencias/etapa-5/](../evidencias/etapa-5/). | Achado crítico sem análise e tratamento definido bloqueia a implantação. |
 | **7. Build e implantação** | Gerar o artefato da versão aprovada e implantá-lo em ambiente controlado; conferir configuração, disponibilidade e controles de segurança após a implantação. | Para uma futura execução: identificação e integridade do artefato, registro da implantação e resultados dos testes de segurança e disponibilidade pós-implantação. | Build malsucedido, configuração insegura ou falha nos testes pós-implantação impede a liberação. |
-| **8. Monitoramento e resposta** | Registrar eventos relevantes, avaliar alertas, investigar incidentes e retroalimentar o planejamento de segurança. | [Etapa 6 — monitoramento e detecção](etapa-6-deteccao-de-intrusoes.md), com regras para R01, R11 e R05. | Alertas devem ter responsável, triagem e encaminhamento; incidentes confirmados precisam ser contidos e tratados antes do encerramento. |
+| **8. Monitoramento e resposta** | Registrar eventos relevantes, avaliar alertas, investigar incidentes e retroalimentar o planejamento de segurança. | [Etapa 6 — monitoramento e detecção](etapa-6-deteccao-de-intrusoes.md), com regras `RD01–RD03` para R01, R11 e R05. | Alertas devem ter responsável, triagem e encaminhamento; incidentes confirmados precisam ser contidos e tratados antes do encerramento. |
 
 ### 2.1 Diagrama do pipeline
 
@@ -81,7 +81,7 @@ A apresentação deverá cobrir os nove tópicos do enunciado, priorizando decis
 | **1 min 30 s** | Decisões de arquitetura | Apresentar RS01–RS09, D01–D09 e o diagrama atualizado, enfatizando os controles mais relevantes. | Victor e Vinicio |
 | **2 min** | Práticas de código seguro | Resumir as práticas implementadas, testes definidos e evidências; explicar a contribuição de cada eixo. | Vinicio, Victor e Alessandro |
 | **1 min** | Verificação de segurança | Mostrar a execução do ZAP, os três achados selecionados, seus impactos e correções propostas. | Victor |
-| **1 min** | Regras de detecção | Apresentar D01–D03, riscos associados e fluxo de triagem e resposta. | Alessandro |
+| **1 min** | Regras de detecção | Apresentar RD01–RD03, riscos associados e fluxo de triagem e resposta. | Alessandro |
 | **2 min** | Pipeline DevSecOps | Percorrer as oito etapas do pipeline, apresentar as condições de bloqueio e explicar como os resultados retornam ao planejamento. | Vinicio |
 | **1 min** | Aprendizados e encerramento | Resumir aprendizados, limitações e próximos passos; todos os integrantes podem contribuir. | Todos |
 
@@ -99,7 +99,7 @@ O vídeo foi baseado nos slides, destacando as decisões principais e a evoluç�
 5. **Arquitetura segura:** diagrama e requisitos principais, incluindo RS07–RS09.
 6. **Código seguro:** práticas, testes e evidências.
 7. **Verificação:** resultados relevantes do OWASP ZAP.
-8. **Detecção:** regras D01–D03 e resposta a alertas.
+8. **Detecção:** regras RD01–RD03 e resposta a alertas.
 9. **Pipeline DevSecOps:** oito etapas e gates de segurança.
 10. **Aprendizados e conclusão:** contribuição do trabalho e evolução do projeto.
 

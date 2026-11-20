@@ -3,9 +3,9 @@
  * Integrante: Vinicio Bernardes Silva
  *
  * Cobertura de Testes:
- * - TS03 / TS04: RS04 (2FA / OTP 6 digitos CSPRNG + Rate Limit e Lockout de 15 min)
- * - TS05 / TS06: RS06 (RBAC Centralizado para /admin com Deny-by-Default e HTTP 403)
- * - TS07 / TS08: RS05 (Hardening de Sessao, Chave 256 bits e Cookies HttpOnly/SameSite)
+ * - TS05 / TS06: RS04 (2FA / OTP 6 digitos CSPRNG + Rate Limit e Lockout de 15 min)
+ * - TS07 / TS08: RS06 (RBAC Centralizado para /admin com Deny-by-Default e HTTP 403)
+ * - TS09 / TS10: RS05 (Hardening de Sessao, Chave 256 bits e Cookies HttpOnly/SameSite)
  */
 
 const assert = require('assert');
@@ -39,7 +39,7 @@ function generateResetTokenSecure() {
     return crypto.randomInt(100000, 1000000).toString();
 }
 
-runTest('TS03-A: Geracao de OTP via CSPRNG produz tokens numericos de exatamente 6 digitos', () => {
+runTest('TS05-A: Geracao de OTP via CSPRNG produz tokens numericos de exatamente 6 digitos', () => {
     for (let i = 0; i < 50; i++) {
         const token = generateResetTokenSecure();
         assert.strictEqual(token.length, 6, `Token ${token} deve ter tamanho 6`);
@@ -49,7 +49,7 @@ runTest('TS03-A: Geracao de OTP via CSPRNG produz tokens numericos de exatamente
     }
 });
 
-runTest('TS03-B: Validacao de OTP correto dentro da janela de expiracao (5 minutos)', () => {
+runTest('TS05-B: Validacao de OTP correto dentro da janela de expiracao (5 minutos)', () => {
     const createdAt = Date.now();
     const expiresAt = createdAt + (5 * 60 * 1000); // 5 minutos
     const submittedAt = createdAt + (2 * 60 * 1000); // 2 minutos depois
@@ -58,7 +58,7 @@ runTest('TS03-B: Validacao de OTP correto dentro da janela de expiracao (5 minut
     assert.strictEqual(isValidTime, true, 'OTP submetido dentro de 5 minutos deve ser considerado valido');
 });
 
-runTest('TS04: Forca bruta em /verify-otp aciona lockout temporario de 15 minutos apos 3 falhas', () => {
+runTest('TS06: Forca bruta em /verify-otp aciona lockout temporario de 15 minutos apos 3 falhas', () => {
     // Simulacao da logica implementada em src/app.js
     const testTracker = new Map();
     const key = 'user:99:ip:192.168.1.100';
@@ -125,7 +125,7 @@ function simulateRbacMiddleware(req, res, next) {
     next();
 }
 
-runTest('TS05: Usuario administrador autenticado tem acesso liberado ao painel /admin', () => {
+runTest('TS07: Usuario administrador autenticado tem acesso liberado ao painel /admin', () => {
     let nextCalled = false;
     const req = {
         path: '/users',
@@ -141,7 +141,7 @@ runTest('TS05: Usuario administrador autenticado tem acesso liberado ao painel /
     assert.strictEqual(nextCalled, true, 'Middleware deve liberar passagem (next) para role admin');
 });
 
-runTest('TS06: Usuario comum (buyer ou seller) recebe HTTP 403 Forbidden ao tentar acessar /admin', () => {
+runTest('TS08: Usuario comum (buyer ou seller) recebe HTTP 403 Forbidden ao tentar acessar /admin', () => {
     let statusSet = null;
     let viewRendered = null;
     const req = {
@@ -174,14 +174,14 @@ runTest('TS06: Usuario comum (buyer ou seller) recebe HTTP 403 Forbidden ao tent
 // ----------------------------------------------------------------------
 console.log('\n--- Eixo 3: RS05 (Hardening Criptografico de Sessao e Cookies) ---');
 
-runTest('TS07: Geracao de chave de sessao com entropia minima de 256 bits (32 bytes)', () => {
+runTest('TS09: Geracao de chave de sessao com entropia minima de 256 bits (32 bytes)', () => {
     const keyBytes = crypto.randomBytes(32);
     assert.strictEqual(keyBytes.length, 32, 'Chave criptografica deve possuir 32 bytes (256 bits)');
     const keyHex = keyBytes.toString('hex');
     assert.strictEqual(keyHex.length, 64, 'Representacao hexadecimal deve possuir 64 caracteres');
 });
 
-runTest('TS08: Configuracao de cookies de sessao com flags defensivas HttpOnly e SameSite=Strict', () => {
+runTest('TS10: Configuracao de cookies de sessao com flags defensivas HttpOnly e SameSite=Strict', () => {
     const sessionConfig = {
         secret: crypto.randomBytes(32).toString('hex'),
         resave: false,

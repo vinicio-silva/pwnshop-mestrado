@@ -1,7 +1,7 @@
 # Etapa 4 — Código Seguro e Testes de Segurança
 
-**Programa:** Pós-Graduação em Ciência da Computação / Informática — Mestrado  
-**Disciplina:** Tópicos Especiais em Segurança de Software  
+**Programa:** Pós-Graduação em Ciência da Computação (PPGCO) — FACOM / Universidade Federal de Uberlândia (UFU)  
+**Disciplina:** PGC308F — Engenharia de Software Seguro (2026)  
 **Sistema Analisado:** PwnShop (E-Commerce Multi-Vendor Marketplace)  
 **Repositório Oficial:** [https://github.com/vinicio-silva/pwnshop-mestrado.git](https://github.com/vinicio-silva/pwnshop-mestrado.git)  
 
@@ -22,12 +22,14 @@ Esta etapa tem como objetivo demonstrar a aplicação prática dos princípios d
 Para assegurar a governança e a distribuição equilibrada de atividades entre os integrantes do grupo, as práticas de código seguro estão organizadas de acordo com os respectivos eixos de responsabilidade:
 
 1. **Eixo Governança, Finanças & AI Security (Alessandro Ferreira Antônio):**
-   * **Prática 1:** Controle de autorização server-side no acesso a faturas e pedidos (**RS09 / R11 / D09**).
-   * **Prática 5:** (Race Condition na carteira digital)s (**RS07 / R5 / D07**).
+   * **Prática 1:** Controle de autorização server-side no acesso a faturas e pedidos (**RS09 / R11 / D09** — testes **TS01** e **TS02**).
+   * **Prática 2:** Controle de concorrência nas operações da carteira digital (**RS07 / R05 / D07** — testes **TS03** e **TS04**).
 2. **Eixo DevSecOps, Autenticação & Infraestrutura (Vinicio Bernardes Silva):**
-   * **Prática 2:** Fortalecimento de Autenticação Multifator (2FA) e Rate Limiting contra Força Bruta em OTP (**RS04 / R01 / D04**).
-   * **Prática 3:** Controle de Acesso Baseado em Papéis (RBAC) Centralizado em Rotas Administrativas com Negação por Padrão (*Deny-by-Default*) (**RS06 / R19 / D06**).
-   * **Prática 4 (Hardening Complementar):** Gestão Criptográfica de Chaves de Sessão e Hardening de Cookies HTTP (**RS05 / R02 / D05**).
+   * **Prática 3:** Fortalecimento de Autenticação Multifator (2FA) e Rate Limiting contra Força Bruta em OTP (**RS04 / R01 / D04** — testes **TS05** e **TS06**).
+   * **Prática 4:** Controle de Acesso Baseado em Papéis (RBAC) Centralizado em Rotas Administrativas com Negação por Padrão (*Deny-by-Default*) (**RS06 / R19 / D06** — testes **TS07** e **TS08**).
+   * **Prática 5 (Hardening Complementar):** Gestão Criptográfica de Chaves de Sessão e Hardening de Cookies HTTP (**RS05 / R02 / D05** — testes **TS09** e **TS10**).
+
+> **Nota de Escopo:** Embora o enunciado exija no mínimo duas práticas de código seguro, o grupo implementou e documentou **cinco práticas** completas entre os eixos de Governança/Finanças e DevSecOps/Autenticação. As práticas do eixo AppSec (**RS01–RS03**: SSTI em vitrines, SQL Injection no catálogo/cadastro e Upload malicioso) permanecem priorizadas no backlog de remediação da aplicação, conforme também corroborado pelos achados da Etapa 5.
 
 Cada prática é documentada rigorosamente com base no padrão da disciplina:
 * Risco e requisito relacionados;
@@ -131,7 +133,9 @@ Após aplicar a correção, o cliente que é dono do pedido continua acessando n
 
 Após a correção, ao tentar acessar o pedido de outro cliente, a aplicação retorna o código HTTP 403 Forbidden e redireciona o usuário para uma página específica de erro. 
 
-### Prática 5: Controle de Concorrência nas Operações da Carteira Digital
+> **Escopo da Implementação:** A correção aplicada e as evidências visuais acima cobrem diretamente o controle de propriedade em `/order/:id`. No endpoint complementar `/invoice`, a consulta SQL já incorpora o filtro de titularidade (`WHERE o.id = ? AND o.user_id = ?`), enquanto o hardening adicional contra *Path Traversal* na leitura de arquivos permanece fora do escopo desta prática.
+
+### Prática 2: Controle de Concorrência nas Operações da Carteira Digital
 
 **Rastreabilidade:**
 
@@ -145,8 +149,8 @@ Após a correção, ao tentar acessar o pedido de outro cliente, a aplicação r
 
 | Teste | Entrada ou Ação | Resultado Esperado |
 | :--- | :--- | :--- |
-| **TS01 — Recarga Individual Autorizada** | Um usuário autenticado realiza uma recarga válida na própria carteira, utilizando uma transação de pagamento aprovada. | A operação é concluída com sucesso, o saldo é incrementado pelo valor correto e a alteração é persistida no banco de dados. |
-| **TS02 — Recargas Simultâneas** | Um usuário autenticado realiza duas operações de recarga simultâneas na própria carteira, com valores distintos e pagamentos aprovados. | O backend processa ambas as operações sem perda de atualização. O saldo final deve corresponder ao saldo inicial acrescido da soma dos dois créditos. |
+| **TS03 — Cenário Vulnerável vs. Recarga Válida (Lost Update)** | Execução de recarga individual autorizada e simulação controlada de duas recargas concorrentes (`₦500` e `₦300` sobre saldo `₦1.000`) usando leitura + escrita não atômicas. | Na versão vulnerável ocorre *Lost Update* (saldo cai para `₦1.300`, perdendo `₦500`), caracterizando a falha; após a correção, uma recarga válida e operações concorrentes não devem perder atualizações. |
+| **TS04 — Recargas Simultâneas com Incremento Atômico** | Um usuário autenticado realiza duas operações de recarga simultâneas (`₦500` e `₦300` sobre saldo `₦1.000`) na própria carteira com atualização atômica no banco. | O backend processa ambas as operações sem perda de atualização. O saldo final corresponde ao saldo inicial acrescido da soma dos dois créditos (**₦1.800**). |
 
 #### Fase 1 — Cenário Vulnerável (Antes da Correção)
 
@@ -242,11 +246,13 @@ A alteração ficou restrita à operação de atualização do saldo. As demais 
 
 Com essa implementação, o requisito RS07 é atendido no aspecto de atualização atômica do saldo, em alinhamento com a decisão arquitetural D07, reduzindo o risco de inconsistência financeira decorrente de operações concorrentes.
 
+> **Alinhamento Arquitetural (VulnBank e Idempotência):** A demonstração acima foi aplicada diretamente sobre a rota de recarga existente no laboratório (`POST /wallet/topup/vulnbank`) exclusivamente para comprovar a neutralização da condição de corrida (*Lost Update*) via incremento atômico em SQL. Essa intervenção pontual de código não altera a decisão estratégica das Etapas 2 e 3 de descontinuar o VulnBank em produção (*Evitar*) e exigir chaves de idempotência associadas a webhooks HMAC em um gateway homologado PCI-DSS (*Compartilhar*).
+
 #### Fase 3 — Resultados Esperados e Validação
 
-- **Validação do TS05:** A atualização do saldo utiliza uma operação atômica diretamente no banco de dados (`wallet_amount = wallet_amount + ?`), eliminando a necessidade de consultar previamente o saldo e calcular o novo valor na aplicação. Dessa forma, cada crédito é aplicado sobre o valor atual da carteira, evitando a sobrescrita de atualizações anteriores.
+- **Validação do TS03 e TS04:** A atualização do saldo utiliza uma operação atômica diretamente no banco de dados (`wallet_amount = wallet_amount + ?`), eliminando a necessidade de consultar previamente o saldo e calcular o novo valor na aplicação. Dessa forma, o cenário de *Lost Update* observado no **TS03** é eliminado e cada crédito no **TS04** é aplicado sobre o valor atual da carteira.
 
-Foi criado um arquivo de teste automatizado que simula o comportamento da recarga da carteira antes e depois da correção. O arquivo encontra-se em [`tests/test-etapa4-alessandro.js`](tests/test-etapa4-alessandro.js).
+Foi criado um arquivo de teste automatizado que simula o comportamento da recarga da carteira antes e depois da correção. O arquivo encontra-se em [`tests/test-etapa4-alessandro.js`](../tests/test-etapa4-alessandro.js).
 
 A execução da suíte pode ser reproduzida diretamente no terminal:
 
@@ -261,11 +267,11 @@ node tests/test-etapa4-alessandro.js
  ETAPA 4 - R05: RACE CONDITION
 ==============================================
 
-[TS05] Implementação vulnerável
+[TS03] Implementação vulnerável (Lost Update)
 ✅ PASS: Duas operações leem o mesmo saldo inicial
 ✅ PASS: Reprodução da perda de atualização (Lost Update)
 
-[TS06] Implementação corrigida
+[TS04] Implementação corrigida (Incremento Atômico)
 ✅ PASS: Créditos concorrentes são preservados
 
 ==============================================
@@ -296,7 +302,7 @@ FAIL: 0
 ==============================================
 ```
 
-- **Validação do TS06:** Conforme demonstrado pela suíte automatizada em [`tests/test-etapa4-alessandro.js`](tests/test-etapa4-alessandro.js):
+- **Detalhamento dos cenários validados:** Conforme demonstrado pela suíte automatizada em [`tests/test-etapa4-alessandro.js`](../tests/test-etapa4-alessandro.js):
   - Saldo inicial de ₦1.000;
   - Primeira operação de crédito de ₦500;
   - Segunda operação de crédito de ₦300;
@@ -304,16 +310,16 @@ FAIL: 0
   - O saldo esperado após as duas operações é de **₦1.800**, preservando integralmente os créditos realizados.
 
 - **Comparação dos resultados antes e depois da correção:**
-  - **Antes da correção:** as duas operações leem o saldo inicial de ₦1.000 e calculam seus respectivos novos valores. A última atualização sobrescreve a anterior, resultando em saldo de ₦1.300 e perda de ₦500.
-  - **Depois da correção:** as operações utilizam incremento atômico sobre o saldo atual, resultando em ₦1.800, sem perda dos créditos.
+  - **Antes da correção (TS03):** as duas operações leem o saldo inicial de ₦1.000 e calculam seus respectivos novos valores. A última atualização sobrescreve a anterior, resultando em saldo de ₦1.300 e perda de ₦500.
+  - **Depois da correção (TS04):** as operações utilizam incremento atômico sobre o saldo atual, resultando em ₦1.800, sem perda dos créditos.
 
-**Obs.:** Os testes TS05 e TS06 utilizam simulações controladas para representar o comportamento das operações de crédito da carteira digital antes e depois da correção. As simulações reproduzem a lógica de leitura e atualização do saldo, incluindo a concorrência entre duas operações, sem realizar chamadas ao endpoint da aplicação ou operações reais no banco de dados. Dessa forma, os resultados demonstram o efeito esperado da alteração da estratégia de atualização, não constituindo testes de integração com o MySQL.
+**Obs.:** Os testes TS03 e TS04 utilizam simulações controladas para representar o comportamento das operações de crédito da carteira digital antes e depois da correção. As simulações reproduzem a lógica de leitura e atualização do saldo, incluindo a concorrência entre duas operações, sem realizar chamadas ao endpoint da aplicação ou operações reais no banco de dados. Dessa forma, os resultados demonstram o efeito esperado da alteração da estratégia de atualização, não constituindo testes de integração com o MySQL.
 
 ---
 
 ## Eixo 2 — DevSecOps, Autenticação & Infraestrutura (Vinicio Bernardes Silva)
 
-### Prática 2: Fortalecimento de Autenticação Multifator (2FA) e Rate Limiting contra Força Bruta em OTP
+### Prática 3: Fortalecimento de Autenticação Multifator (2FA) e Rate Limiting contra Força Bruta em OTP
 
 **Rastreabilidade:**
 * **Risco de Origem:** **R01** — Bypass do 2FA e sequestro de contas legítimas via força bruta em OTP.
@@ -326,8 +332,8 @@ FAIL: 0
 
 | Teste | Entrada ou Ação | Resultado Esperado |
 | :--- | :--- | :--- |
-| **TS03 — Autenticação Válida com OTP** | O usuário informa credenciais válidas e submete o código OTP de 6 dígitos correto gerado no canal seguro dentro da janela de validade de 5 minutos. | O backend valida o código, descarta o token após uso único, emite a sessão definitiva e redireciona o usuário autenticado com status **HTTP 302** para a página inicial ou rota de destino. |
-| **TS04 — Tentativa de Força Bruta em OTP (Lockout)** | Um atacante ou script automatizado dispara submissões sucessivas de códigos incorretos no endpoint `POST /verify-otp` para adivinhar o token. | Ao registrar a 3ª tentativa incorreta consecutiva, o sistema dispara lockout automático de 15 minutos. A partir da 4ª requisição, o acesso é sumariamente rejeitado com status **HTTP 429 Too Many Requests**, informando o tempo restante de bloqueio e gravando alerta no log de auditoria. |
+| **TS05 — Autenticação Válida com OTP** | O usuário informa credenciais válidas e submete o código OTP de 6 dígitos correto gerado no canal seguro dentro da janela de validade de 5 minutos. | O backend valida o código, descarta o token após uso único, emite a sessão definitiva e redireciona o usuário autenticado com status **HTTP 302** para a página inicial ou rota de destino. |
+| **TS06 — Tentativa de Força Bruta em OTP (Lockout)** | Um atacante ou script automatizado dispara submissões sucessivas de códigos incorretos no endpoint `POST /verify-otp` para adivinhar o token. | Ao registrar a 3ª tentativa incorreta consecutiva, o sistema dispara lockout automático de 15 minutos. A partir da 4ª requisição, o acesso é sumariamente rejeitado com status **HTTP 429 Too Many Requests**, informando o tempo restante de bloqueio e gravando alerta no log de auditoria. |
 
 #### Fase 1 — Cenário Vulnerável (Antes da Correção)
 
@@ -344,7 +350,7 @@ Na versão original do PwnShop:
 
 #### Fase 2 — Implementação Segura
 
-A correção foi implementada em [`src/app.js`](file:///d:/Vinicio/Projects/pwnshop/src/app.js) atuando em três frentes:
+A correção foi implementada em [`src/app.js`](../src/app.js) atuando em três frentes:
 
 1. **Geração Criptográfica Forte (CSPRNG):** Substituição de `Math.random()` por `crypto.randomInt`:
    ```javascript
@@ -417,7 +423,7 @@ A correção foi implementada em [`src/app.js`](file:///d:/Vinicio/Projects/pwns
            (err, results) => {
                if (err || !results.length) {
                    const failRecord = recordOtpFailure(lockoutKey);
-                   auditLog(userId, 'OTP_FAILED', `user_id: ${userId} | submitted: ${otp} | failedAttempts: ${failRecord.count}`, req);
+                   auditLog(userId, 'OTP_FAILED', `user_id: ${userId} | failedAttempts: ${failRecord.count}`, req);
 
                    if (failRecord.lockedUntil) {
                        auditLog(userId, 'OTP_LOCKOUT_TRIGGERED', `Lockout triggered for user_id: ${userId} after 3 failed attempts`, req);
@@ -445,8 +451,8 @@ A correção foi implementada em [`src/app.js`](file:///d:/Vinicio/Projects/pwns
 
 #### Fase 3 — Resultados Esperados e Validação
 
-* **Validação do TS03:** Códigos gerados por `crypto.randomInt` mantêm entropia uniforme no intervalo $[100000, 999999]$. Ao submeter o token correto, a sessão pendente é promovida a usuário ativo e os contadores de falha são zerados.
-* **Validação do TS04:** Conforme comprovado pela suíte automatizada em [`tests/test-etapa4-vinicio.js`](file:///d:/Vinicio/Projects/pwnshop/tests/test-etapa4-vinicio.js):
+* **Validação do TS05:** Códigos gerados por `crypto.randomInt` mantêm entropia uniforme no intervalo $[100000, 999999]$. Ao submeter o token correto, a sessão pendente é promovida a usuário ativo e os contadores de falha são zerados.
+* **Validação do TS06:** Conforme comprovado pela suíte automatizada em [`tests/test-etapa4-vinicio.js`](../tests/test-etapa4-vinicio.js):
   * Falha 1 $\rightarrow$ Permite nova tentativa informando "restam 2 tentativas";
   * Falha 2 $\rightarrow$ Permite nova tentativa informando "resta 1 tentativa";
   * Falha 3 $\rightarrow$ Ativa `lockedUntil = now + 15 min`, retorna status **HTTP 429** e grava `OTP_LOCKOUT_TRIGGERED` na trilha de auditoria;
@@ -454,7 +460,7 @@ A correção foi implementada em [`src/app.js`](file:///d:/Vinicio/Projects/pwns
 
 ---
 
-### Prática 3: Controle de Acesso Baseado em Papéis (RBAC) Centralizado em Rotas Administrativas com Negação por Padrão
+### Prática 4: Controle de Acesso Baseado em Papéis (RBAC) Centralizado em Rotas Administrativas com Negação por Padrão
 
 **Rastreabilidade:**
 * **Risco de Origem:** **R19** — Quebra de autorização e acesso indevido a painéis e endpoints administrativos por falha de controle de acesso.
@@ -467,8 +473,8 @@ A correção foi implementada em [`src/app.js`](file:///d:/Vinicio/Projects/pwns
 
 | Teste | Entrada ou Ação | Resultado Esperado |
 | :--- | :--- | :--- |
-| **TS05 — Acesso Administrativo Autorizado** | Um usuário devidamente autenticado com o papel `admin` (`role === 'admin'`) acessa rotas protegidas como `/admin/users`, `/admin/coupons` ou `/admin/products`. | O middleware valida a identidade e a função no servidor, concedendo acesso com status **HTTP 200 OK** e exibindo o painel de governança. |
-| **TS06 — Tentativa de Escalação por Navegação Direta** | Um usuário autenticado com perfil não administrativo (`role === 'buyer'` ou `role === 'seller'`) ou usuário anônimo tenta acessar endpoints administrativos ou disparar ações privilegiadas (ex.: `POST /admin/delete-user`). | O middleware centralizado intercepta a requisição antes do controlador, barra a execução com status **HTTP 403 Forbidden**, renderiza a página de erro `403.ejs` e grava evento `UNAUTHORIZED_ADMIN_ACCESS` no log de auditoria. |
+| **TS07 — Acesso Administrativo Autorizado** | Um usuário devidamente autenticado com o papel `admin` (`role === 'admin'`) acessa rotas protegidas como `/admin/users`, `/admin/coupons` ou `/admin/products`. | O middleware valida a identidade e a função no servidor, concedendo acesso com status **HTTP 200 OK** e exibindo o painel de governança. |
+| **TS08 — Tentativa de Escalação por Navegação Direta** | Um usuário autenticado com perfil não administrativo (`role === 'buyer'` ou `role === 'seller'`) ou usuário anônimo tenta acessar endpoints administrativos ou disparar ações privilegiadas (ex.: `POST /admin/delete-user`). | O middleware centralizado intercepta a requisição antes do controlador, barra a execução com status **HTTP 403 Forbidden**, renderiza a página de erro `403.ejs` e grava evento `UNAUTHORIZED_ADMIN_ACCESS` no log de auditoria. |
 
 #### Fase 1 — Cenário Vulnerável (Antes da Correção)
 
@@ -486,7 +492,7 @@ Na arquitetura original:
 
 #### Fase 2 — Implementação Segura
 
-A proteção foi centralizada no roteador Express através de um middleware em nível de rota no prefixo `/admin`, complementado pela redefinição estrita de `requireAdmin` em [`src/app.js`](file:///d:/Vinicio/Projects/pwnshop/src/app.js):
+A proteção foi centralizada no roteador Express através de um middleware em nível de rota no prefixo `/admin`, complementado pela redefinição estrita de `requireAdmin` em [`src/app.js`](../src/app.js):
 
 ```javascript
 // ==========================================
@@ -527,15 +533,15 @@ function requireAdmin(req, res, next) {
 
 #### Fase 3 — Resultados Esperados e Validação
 
-* **Validação do TS05:** Administradores legítimos com `role === 'admin'` transitam livremente pelas rotas filhas de `/admin`, com `next()` despachando para as telas administrativas.
-* **Validação do TS06:** Conforme atestado no teste automatizado:
+* **Validação do TS07:** Administradores legítimos com `role === 'admin'` transitam livremente pelas rotas filhas de `/admin`, com `next()` despachando para as telas administrativas.
+* **Validação do TS08:** Conforme atestado no teste automatizado:
   * Um usuário com perfil `buyer` que tente acessar `/admin/users` ou submeter um formulário destrutivo para `/admin/delete-user` é sumariamente interceptado antes do controlador;
-  * O servidor responde imediatamente com **HTTP 403 Forbidden** e renderiza a tela segura [`src/views/403.ejs`](file:///d:/Vinicio/Projects/pwnshop/src/views/403.ejs);
+  * O servidor responde imediatamente com **HTTP 403 Forbidden** e renderiza a tela segura [`src/views/403.ejs`](../src/views/403.ejs);
   * Uma entrada de auditoria `UNAUTHORIZED_ADMIN_ACCESS` é gravada no banco contendo IP, ID do usuário e URL atacada.
 
 ---
 
-### Prática 4: Gestão Criptográfica de Chaves de Sessão e Hardening de Cookies HTTP
+### Prática 5: Gestão Criptográfica de Chaves de Sessão e Hardening de Cookies HTTP
 
 **Rastreabilidade:**
 * **Risco de Origem:** **R02** — Forja de sessão administrativa e Account Takeover por chave secreta fraca.
@@ -548,8 +554,8 @@ function requireAdmin(req, res, next) {
 
 | Teste | Entrada ou Ação | Resultado Esperado |
 | :--- | :--- | :--- |
-| **TS07 — Entropia da Chave de Assinatura** | Inspeção da inicialização do middleware de sessão do Express no carregamento do servidor. | O segredo de assinatura possui no mínimo 256 bits (32 bytes) gerados por CSPRNG ou cofre de ambiente, sem valores fixos ou fracos no repositório. |
-| **TS08 — Sinalizadores Defensivos de Cookie** | Inspecionar os cabeçalhos de resposta HTTP `Set-Cookie` emitidos pelo servidor web após autenticação. | O cookie de sessão contém obrigatoriamente as diretivas `HttpOnly` (bloqueando roubo via JavaScript/XSS), `SameSite=Strict` (mitigando CSRF) e tempo de vida controlado. |
+| **TS09 — Entropia da Chave de Assinatura** | Inspeção da inicialização do middleware de sessão do Express no carregamento do servidor. | O segredo de assinatura possui no mínimo 256 bits (32 bytes) gerados por CSPRNG ou cofre de ambiente, sem valores fixos ou fracos no repositório. |
+| **TS10 — Sinalizadores Defensivos de Cookie** | Inspecionar os cabeçalhos de resposta HTTP `Set-Cookie` emitidos pelo servidor web após autenticação. | O cookie de sessão contém obrigatoriamente as diretivas `HttpOnly` (bloqueando roubo via JavaScript/XSS), `SameSite=Strict` (mitigando CSRF) e tempo de vida controlado. |
 
 #### Fase 1 — Cenário Vulnerável (Antes da Correção)
 
@@ -567,7 +573,7 @@ Qualquer atacante que clonasse o repositório ou inspecionasse o código consegu
 
 #### Fase 2 — Implementação Segura
 
-A configuração em [`src/app.js`](file:///d:/Vinicio/Projects/pwnshop/src/app.js) foi ajustada para:
+A configuração em [`src/app.js`](../src/app.js) foi ajustada para:
 
 ```javascript
 // RS05: Chave de alta entropia (256 bits) e hardening de cookies de sessão
@@ -590,14 +596,14 @@ app.use(session({
 
 #### Fase 3 — Resultados Esperados e Validação
 
-* **Validação do TS07:** Em ambiente local de desenvolvimento, caso não haja `SESSION_SECRET` definido, o runtime gera dinamicamente uma chave pseudoaleatória segura de 256 bits (`crypto.randomBytes(32)`), impedindo que cookies gerados em uma instância sejam forjados offline por terceiros. Em produção, a ausência da variável causa falha imediata na inicialização (*fail-fast*).
-* **Validação do TS08:** Os cabeçalhos `Set-Cookie` passam a conter `HttpOnly; SameSite=Strict`, eliminando vetores de sequestro de sessão via XSS e requisições cruzadas não autorizadas.
+* **Validação do TS09:** Em ambiente local de desenvolvimento, caso não haja `SESSION_SECRET` definido, o runtime gera dinamicamente uma chave pseudoaleatória segura de 256 bits (`crypto.randomBytes(32)`), impedindo que cookies gerados em uma instância sejam forjados offline por terceiros. Em produção, a ausência da variável causa falha imediata na inicialização (*fail-fast*).
+* **Validação do TS10:** Os cabeçalhos `Set-Cookie` passam a conter `HttpOnly; SameSite=Strict`, eliminando vetores de sequestro de sessão via XSS e requisições cruzadas não autorizadas.
 
 ---
 
 ## 21.5 Execução da Bateria de Testes Automatizados
 
-Para garantir a reprodutibilidade e a verificação contínua das práticas implementadas pelo eixo de **DevSecOps e Autenticação**, foi desenvolvido o script de testes automatizado [`tests/test-etapa4-vinicio.js`](file:///d:/Vinicio/Projects/pwnshop/tests/test-etapa4-vinicio.js).
+Para garantir a reprodutibilidade e a verificação contínua das práticas implementadas pelo eixo de **DevSecOps e Autenticação**, foi desenvolvido o script de testes automatizado [`tests/test-etapa4-vinicio.js`](../tests/test-etapa4-vinicio.js).
 
 A execução da suíte pode ser reproduzida diretamente no terminal:
 
@@ -613,22 +619,24 @@ Iniciando Bateria de Testes de Seguranca da Etapa 4 (Vinicio)
 ================================================================
 
 --- Eixo 1: RS04 (Autenticacao 2FA / OTP e Anti-Brute-Force) ---
-[PASS] TS03-A: Geracao de OTP via CSPRNG produz tokens numericos de exatamente 6 digitos
-[PASS] TS03-B: Validacao de OTP correto dentro da janela de expiracao (5 minutos)
-[PASS] TS04: Forca bruta em /verify-otp aciona lockout temporario de 15 minutos apos 3 falhas
+[PASS] TS05-A: Geracao de OTP via CSPRNG produz tokens numericos de exatamente 6 digitos
+[PASS] TS05-B: Validacao de OTP correto dentro da janela de expiracao (5 minutos)
+[PASS] TS06: Forca bruta em /verify-otp aciona lockout temporario de 15 minutos apos 3 falhas
 
 --- Eixo 2: RS06 (Controle de Acesso RBAC em Rotas Administrativas) ---
-[PASS] TS05: Usuario administrador autenticado tem acesso liberado ao painel /admin
-[PASS] TS06: Usuario comum (buyer ou seller) recebe HTTP 403 Forbidden ao tentar acessar /admin
+[PASS] TS07: Usuario administrador autenticado tem acesso liberado ao painel /admin
+[PASS] TS08: Usuario comum (buyer ou seller) recebe HTTP 403 Forbidden ao tentar acessar /admin
 
 --- Eixo 3: RS05 (Hardening Criptografico de Sessao e Cookies) ---
-[PASS] TS07: Geracao de chave de sessao com entropia minima de 256 bits (32 bytes)
-[PASS] TS08: Configuracao de cookies de sessao com flags defensivas HttpOnly e SameSite=Strict
+[PASS] TS09: Geracao de chave de sessao com entropia minima de 256 bits (32 bytes)
+[PASS] TS10: Configuracao de cookies de sessao com flags defensivas HttpOnly e SameSite=Strict
 
 ================================================================
 Resumo dos Testes: 7/7 aprovados com sucesso (100%)
 ================================================================
 ```
+
+**Obs.:** Os testes **TS05 a TS10** em [`tests/test-etapa4-vinicio.js`](../tests/test-etapa4-vinicio.js) executam validações unitárias isoladas sobre a lógica dos controles implementados em `src/app.js` (CSPRNG de OTP, máquina de estados do lockout, middleware RBAC e parâmetros criptográficos de sessão), sem dependência direta do banco MySQL em execução, sendo complementados por validação funcional manual na aplicação ativa.
 
 ---
 

@@ -2,9 +2,9 @@
 // ETAPA 4 - CÓDIGO SEGURO E TESTES DE SEGURANÇA
 // Responsável: Alessandro Ferreira Antônio
 //
-// Práticas avaliadas:
-// - R11: IDOR em faturas e dados pessoais
-// - R05: Race Condition na carteira digital
+// Cobertura de Testes:
+// - TS01 / TS02: RS09 (IDOR em pedidos e faturas - R11, validado na aplicação)
+// - TS03 / TS04: RS07 (Race Condition na carteira digital - R05, simulado abaixo)
 //
 // Objetivo:
 // Simular cenários de exploração das vulnerabilidades identificadas
@@ -12,7 +12,8 @@
 // respectivas medidas de segurança.
 //
 // Observação:
-// Os testes são simulações em ambiente controlado, sem acesso
+// Os testes automatizados abaixo simulam o TS03 (cenário vulnerável)
+// e o TS04 (correção atômica) em ambiente controlado, sem acesso
 // direto ao banco de dados ou execução das rotas da aplicação.
 // ============================================================
 
@@ -112,7 +113,7 @@ async function main() {
     console.log(' ETAPA 4 - R05: RACE CONDITION');
     console.log('==============================================');
 
-    console.log('\n[TS05] Implementação vulnerável');
+    console.log('\n[TS03] Implementação vulnerável (Lost Update)');
 
     let vulnerableResult;
 
@@ -143,7 +144,7 @@ async function main() {
         }
     );
 
-    console.log('\n[TS06] Implementação corrigida');
+    console.log('\n[TS04] Implementação corrigida (Incremento Atômico)');
 
     let correctedResult;
 

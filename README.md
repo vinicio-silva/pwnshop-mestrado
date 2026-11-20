@@ -1,8 +1,8 @@
 # PwnShop — Segurança de Software (Mestrado)
 
 > **Ambiente Acadêmico de Treinamento e Análise de Segurança de Software**  
-> **Programa:** Pós-Graduação em Ciência da Computação / Informática — Mestrado  
-> **Disciplina:** Tópicos Especiais em Segurança de Software  
+> **Programa:** Pós-Graduação em Ciência da Computação (PPGCO) — FACOM / Universidade Federal de Uberlândia (UFU)  
+> **Disciplina:** PGC308F — Engenharia de Software Seguro (2026)  
 > **Repositório:** [https://github.com/vinicio-silva/pwnshop-mestrado.git](https://github.com/vinicio-silva/pwnshop-mestrado.git)  
 
 ---
@@ -27,7 +27,7 @@ Conforme as diretrizes oficiais do trabalho da disciplina (detalhadas em [docs/e
 | **Etapa 4** | **Código Seguro e Testes de Segurança** | Concluída | 📄 **[docs/etapa-4-codigo-seguro.md](docs/etapa-4-codigo-seguro.md)** |
 | **Etapa 5** | Verificação de Vulnerabilidades | Concluída | 📄 **[docs/etapa-5-verificacao-vulnerabilidades.md](docs/etapa-5-verificacao-vulnerabilidades.md)** |
 | **Etapa 6** | Monitoramento e Detecção de Intrusões | Concluída | 📄 **[docs/roteiros/etapa-6-deteccao-de-intrusoes.md](docs/roteiros/etapa-6-deteccao-de-intrusoes.md)** |
-| **Etapa 7** | DevSecOps e Vídeo Final | Em andamento | `docs/etapa-7-devsecops-e-video.md` *(em breve)* |
+| **Etapa 7** | **DevSecOps e Apresentação Final** | Em andamento | 📄 **[docs/roteiros/etapa-7-devsecops-e-video.md](docs/roteiros/etapa-7-devsecops-e-video.md)** |
 
 ---
 

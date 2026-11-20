@@ -1,7 +1,7 @@
 # Etapa 1 — Casos de Abuso e Modelagem de Ameaças com STRIDE
 
-**Programa:** Pós-Graduação em Ciência da Computação / Informática — Mestrado  
-**Disciplina:** Tópicos Especiais em Segurança de Software  
+**Programa:** Pós-Graduação em Ciência da Computação (PPGCO) — FACOM / Universidade Federal de Uberlândia (UFU)  
+**Disciplina:** PGC308F — Engenharia de Software Seguro (2026)  
 
 ---
 
@@ -210,7 +210,7 @@ Aplicamos a metodologia **STRIDE-per-Element** avaliando as ameaças concretas p
 | **T03** | **Tampering** | Motor de Template EJS (`P4`) | Um vendedor injeta sintaxe JavaScript arbitrária no parâmetro `template` em `/seller/preview` (SSTI). | Execução Remota de Código (RCE) no container hospedeiro através do `child_process`. |
 | **T04** | **Tampering** | Motor de Busca (`P2`) | Um atacante submete payload SQL com `UNION SELECT` no parâmetro de busca `/search?q=`. | Adulteração das consultas e extração ilegítima do conteúdo de tabelas privadas. |
 | **T05** | **Tampering** | Upload de Imagens / Multer (`P4`) | Um atacante envia arquivo SVG contendo `<script>` malicioso explorando validação baseada apenas em cabeçalho MIME. | Stored XSS persistente afetando qualquer usuário que visualize o perfil ou vitrine. |
-| **T06** | **Tampering** | Parâmetros de Checkout (`P3`) | Um atacante envia parâmetros repetidos (`HPP`) burlorando restrições de categorias de cupons de desconto. | Aplicação indevida de descontos agressivos em itens não elegíveis, gerando prejuízo. |
+| **T06** | **Tampering** | Parâmetros de Checkout (`P3`) | Um atacante envia parâmetros repetidos (`HPP`) burlando restrições de categorias de cupons de desconto. | Aplicação indevida de descontos agressivos em itens não elegíveis, gerando prejuízo. |
 | **T07** | **Tampering** | Relatório CSV de Pedidos (`P5`) | Um atacante insere fórmulas executáveis (`=cmd\|...`) nos campos de endereço de entrega de pedidos. | Execução de comandos no computador de administradores ao abrir o arquivo no Excel. |
 | **T08** | **Repudiation** | Trilha de Auditoria (`P5`) | O sistema lê endereços IP a partir do cabeçalho `x-forwarded-for` sem sanitização ou assinatura criptográfica. | Um atacante falsifica seu endereço IP nas trilhas de auditoria, impedindo a rastreabilidade. |
 | **T09** | **Information Disclosure** | Rota de Diagnóstico (`P8`) | O endpoint `/debug/info` está publicamente acessível e expõe host de banco, usuário e segredo de sessão. | Revelação de parâmetros críticos de infraestrutura para alimentar ataques em cadeia. |

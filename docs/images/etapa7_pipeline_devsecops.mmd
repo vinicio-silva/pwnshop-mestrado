@@ -25,20 +25,20 @@ flowchart TD
     Design --> Code["3. Implementação segura<br/>Controles, revisão e gestão de segredos"]
     Code --> Tests["4. Testes automatizados<br/>Testes funcionais e de segurança"]
     Tests --> G1{"Testes passaram?"}
-    G1 --> SAST["5. Análise de código e dependências<br/>SAST, SCA e busca de segredos"]
-    G1 --> FixTests["BLOQUEIO<br/>Corrigir a implementação<br/>e repetir os testes"]
+    G1 -->|"Sim"| SAST["5. Análise de código e dependências<br/>SAST, SCA e busca de segredos"]
+    G1 -->|"Não"| FixTests["BLOQUEIO<br/>Corrigir a implementação<br/>e repetir os testes"]
     FixTests -.-> Code
     SAST --> G2{"Sem segredos e sem achados críticos pendentes?"}
-    G2 --> DAST["6. Verificação dinâmica<br/>DAST ou pentest autorizado"]
-    G2 --> FixSAST["BLOQUEIO<br/>Corrigir ou tratar os achados<br/>e repetir a análise"]
+    G2 -->|"Sim"| DAST["6. Verificação dinâmica<br/>DAST ou pentest autorizado"]
+    G2 -->|"Não"| FixSAST["BLOQUEIO<br/>Corrigir ou tratar os achados<br/>e repetir a análise"]
     FixSAST -.-> SAST
     DAST --> G3{"Achados críticos analisados e tratados?"}
-    G3 --> Deploy["7. Build e implantação<br/>Artefato aprovado em ambiente controlado"]
-    G3 --> FixDAST["BLOQUEIO<br/>Corrigir ou mitigar<br/>e repetir a verificação"]
+    G3 -->|"Sim"| Deploy["7. Build e implantação<br/>Artefato aprovado em ambiente controlado"]
+    G3 -->|"Não"| FixDAST["BLOQUEIO<br/>Corrigir ou mitigar<br/>e repetir a verificação"]
     FixDAST -.-> Code
     Deploy --> G4{"Testes pós-implantação e configuração segura aprovados?"}
-    G4 --> Monitor["8. Monitoramento e resposta<br/>Alertas, triagem e tratamento"]
-    G4 --> FixDeploy["BLOQUEIO<br/>Corrigir configuração<br/>e revalidar"]
+    G4 -->|"Sim"| Monitor["8. Monitoramento e resposta<br/>Alertas, triagem e tratamento"]
+    G4 -->|"Não"| FixDeploy["BLOQUEIO<br/>Corrigir configuração<br/>e revalidar"]
     FixDeploy -.-> Deploy
     Monitor -.-> Plan
 
