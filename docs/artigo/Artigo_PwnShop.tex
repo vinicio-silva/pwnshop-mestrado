@@ -12,8 +12,11 @@
 \usepackage{tabularray}
 \usepackage{afterpage}
 \usepackage{xurl}
+\usepackage[printonlyused]{acronym}
 \Urlmuskip=0mu plus 1mu
 \usepackage{pifont}
+
+\input{acronym.tex}
 
 \setcitestyle{square}
 
@@ -85,7 +88,7 @@ Universidade Federal de Uberlândia --- Avenida João Naves de Ávila, 2121 --- 
 \end{mail}
 
 \begin{abstract-pt}
-Este artigo apresenta o trabalho de aplicação de práticas de segurança de software ao PwnShop, uma aplicação de comércio eletrônico multivendedor. O projeto abrangeu a modelagem de ameaças com \textit{STRIDE}, a análise de riscos alinhada ao NIST CSF 2.0, a definição de requisitos e decisões arquiteturais e a implementação de controles de segurança. Foram priorizados riscos relacionados à força bruta contra códigos OTP, à condição de corrida na carteira digital e ao acesso indevido a pedidos e faturas. Entre as práticas aplicadas estão a autorização no servidor, limitação de tentativas de autenticação, controle de acesso por papéis, proteção de sessões e atualização atômica do saldo. Testes documentaram o bloqueio do acesso a pedidos de terceiros e a preservação de créditos concorrentes em cenários simulados. A verificação com OWASP ZAP identificou três ausências de cabeçalhos HTTP. O trabalho também especificou regras para detectar atividades suspeitas e propôs um pipeline \textit{DevSecOps} conceitual, integrando segurança às etapas de desenvolvimento e operação.
+Este artigo apresenta o trabalho de aplicação de práticas de segurança de software ao PwnShop, uma aplicação de comércio eletrônico multivendedor. O projeto abrangeu a modelagem de ameaças com \textit{STRIDE}, a análise de riscos alinhada ao NIST CSF 2.0, a definição de requisitos e decisões arquiteturais e a implementação de controles de segurança. Foram priorizados riscos relacionados à força bruta contra códigos OTP, à condição de corrida na carteira digital e ao acesso indevido a pedidos e faturas. Entre as práticas aplicadas estão a autorização no servidor, limitação de tentativas de autenticação, \ac{rbac}, proteção de sessões e atualização atômica do saldo. Testes documentaram o bloqueio do acesso a pedidos de terceiros e a preservação de créditos concorrentes em cenários simulados. A verificação com OWASP ZAP identificou três ausências de cabeçalhos HTTP. O trabalho também especificou regras para detectar atividades suspeitas e propôs um pipeline \textit{DevSecOps} conceitual, integrando segurança às etapas de desenvolvimento e operação.
 \end{abstract-pt}
 
 \begin{abstract-en}
@@ -110,11 +113,14 @@ Secure Software Engineering, Threat Modeling, STRIDE, NIST CSF 2.0, Secure Codin
 \section{Introdução}
 \label{sec:intro}
 % ==============================================================================
-% TODO: Redigir contextualização sobre segurança por design no ciclo de vida de software,
-% motivação da escolha do PwnShop como ambiente de estudo, objetivo geral do trabalho,
-% síntese das contribuições ao longo das sete etapas e organização do restante do artigo.
+A segurança de aplicações web depende de decisões tomadas ao longo de todo o ciclo de desenvolvimento, desde a identificação de ameaças até a verificação dos controles e o acompanhamento do sistema em operação. Quando a análise de segurança é deixada apenas para as etapas finais, vulnerabilidades relacionadas a requisitos, arquitetura e implementação podem permanecer sem tratamento. A modelagem de ameaças e a gestão sistemática de riscos ajudam a orientar essas decisões e a relacionar os controles às necessidades do sistema~\citep{shostack2014,nist2024csf}.
 
-Esta seção introduz o problema de segurança em aplicações web modernas e apresenta o objetivo do estudo conduzido sobre a plataforma PwnShop ao longo de sete etapas integradas~\citep{pwnshop_repo}.
+Este trabalho analisa o PwnShop, um marketplace multivendedor desenvolvido para treinamento em segurança. A aplicação reúne fluxos comuns de comércio eletrônico, como autenticação, catálogo de produtos, pedidos, carteira digital e emissão de faturas, além de funcionalidades administrativas e integração com um assistente de inteligência artificial. A presença de vulnerabilidades previamente catalogadas e de diferentes perfis de usuário torna o sistema um estudo de caso para examinar como ameaças podem ser relacionadas a riscos, requisitos e controles de segurança.
+
+O objetivo do trabalho é aplicar práticas de engenharia de software seguro ao PwnShop, articulando modelagem de ameaças com STRIDE, especificação de casos de abuso, análise e priorização de riscos, projeto de arquitetura segura, implementação e verificação de práticas de código seguro, análise dinâmica com OWASP ZAP e definição de regras de detecção. Como resultados, o grupo documentou ameaças, riscos, requisitos e decisões arquiteturais, implementou cinco práticas de código seguro com testes, analisou achados da verificação dinâmica e propôs regras de detecção e um pipeline DevSecOps. O pipeline é uma proposta de processo e não uma automação implantada no repositório.
+
+O restante do artigo está organizado da seguinte forma: a Seção~\ref{sec:sistema-metodologia} apresenta o sistema e a metodologia; as Seções~\ref{sec:etapa1} e~\ref{sec:etapa2} descrevem a modelagem de ameaças, os casos de abuso e a análise de riscos; a Seção~\ref{sec:etapa3} apresenta a arquitetura segura; e as Seções~\ref{sec:etapa4} a~\ref{sec:etapas6-7} discutem as práticas de código seguro, a verificação automatizada, as regras de detecção e o pipeline proposto. Por fim, as Seções~\ref{sec:discussao} e~\ref{sec:conclusao} apresentam a discussão, as limitações, as lições aprendidas e as conclusões.
+
 
 % ==============================================================================
 \section{Sistema Estudado e Metodologia}
@@ -123,20 +129,15 @@ Esta seção introduz o problema de segurança em aplicações web modernas e ap
 
 \subsection{Visão Geral do PwnShop}
 \label{sec:pwnshop}
-% TODO: Descrever o PwnShop (e-commerce multivendedor em Node.js/Express/MySQL em Docker),
-% perfis (Visitante, Comprador, Vendedor, Administrador), fluxos críticos (2FA PwnMail,
-% vitrines, carteira digital, faturas, chatbot IA Groq e gateway externo VulnBank),
-% ativos AT01--AT07 e as três fronteiras de confiança TB1--TB3.
-
 O sistema analisado é um marketplace web multivendedor executado em container Docker, organizado em três fronteiras de confiança (\texttt{TB1} a \texttt{TB3}) e sete ativos críticos (\texttt{AT01} a \texttt{AT07})~\citep{pwnshop_repo}.
+
+A aplicação foi desenvolvida com Node.js e Express, utiliza MySQL para persistência e é executada em ambiente Docker. Seus perfis incluem visitantes, compradores, vendedores e administradores. Entre os fluxos de negócio estão a autenticação em dois fatores pelo correio interno PwnMail, a publicação de produtos e a personalização de vitrines por vendedores, a realização de pedidos, a movimentação da carteira digital e a emissão de faturas. O sistema também possui funções administrativas, um assistente conversacional integrado à API Groq e, na versão analisada, integração com o gateway didático VulnBank~\citep{pwnshop_repo}.
+
+A análise considerou como ativos os saldos e as transações financeiras (\texttt{AT01}), os dados pessoais dos clientes (\texttt{AT02}), as credenciais e os segredos de sessão (\texttt{AT03}), o catálogo e as regras comerciais (\texttt{AT04}), os registros de auditoria (\texttt{AT05}), a aplicação e seu ambiente de execução (\texttt{AT06}) e os tokens de serviços externos (\texttt{AT07}). Os fluxos entre usuários, aplicação, dados locais e serviços externos foram organizados em três fronteiras de confiança: a interação com clientes pela Internet (\texttt{TB1}), os componentes da aplicação e seus dados (\texttt{TB2}) e as integrações com terceiros, como Groq e VulnBank (\texttt{TB3}). A substituição do VulnBank pertence à arquitetura segura proposta e é discutida na seção de tratamento de riscos.
 
 \subsection{Abordagem Metodológica em Sete Etapas}
 \label{sec:metodologia}
-% TODO: Explicar a progressão metodológica das Etapas 1 a 7 e a organização colaborativa
-% nos três eixos técnicos (AppSec; DevSecOps, Autenticação e Infraestrutura; Governança,
-% Finanças e AI Security).
-
-A condução técnica segue uma progressão encadeada em sete fases, garantindo rastreabilidade direta entre ameaças, riscos, requisitos arquiteturais, implementações verificadas, análise dinâmica e operação contínua.
+A metodologia foi organizada em sete etapas encadeadas: modelagem de ameaças e casos de abuso; análise e tratamento de riscos; projeto de arquitetura segura; implementação e testes de práticas de código seguro; verificação com OWASP ZAP; definição de regras de detecção; e elaboração da proposta de pipeline DevSecOps e da apresentação final. As atividades foram distribuídas em três eixos: AppSec (Victor), DevSecOps, autenticação e infraestrutura (Vinicio), e governança, finanças e segurança de IA (Alessandro). Os resultados de cada etapa orientaram as decisões seguintes, mantendo a rastreabilidade entre ameaças, riscos, requisitos, controles e evidências. O pipeline elaborado é conceitual.
 
 % ==============================================================================
 \section{Modelagem de Ameaças e Casos de Abuso}
@@ -145,10 +146,7 @@ A condução técnica segue uma progressão encadeada em sete fases, garantindo 
 
 \subsection{Análise STRIDE-per-Element}
 \label{sec:stride}
-% TODO: Detalhar a aplicação de STRIDE-per-Element sobre os DFDs Nível 0 e Nível 1,
-% sintetizando as 20 ameaças (T01--T20) distribuídas pelas seis categorias (Tabela \ref{tab:stride}).
-
-Aplicou-se a abordagem \textit{STRIDE-per-Element}~\citep{shostack2014} aos Diagramas de Fluxo de Dados do PwnShop, resultando na identificação de 20 ameaças concretas (\texttt{T01} a \texttt{T20}), sumarizadas na Tabela~\ref{tab:stride}.
+Os Diagramas de Fluxo de Dados de contexto (nível 0) e de decomposição (nível 1) foram analisados por elemento, considerando entidades externas, processos, fluxos de dados e armazenamentos. Para cada elemento, aplicou-se a abordagem \textit{STRIDE-per-Element}~\citep{shostack2014}, identificando 20 ameaças (\texttt{T01} a \texttt{T20}) nas seis categorias do modelo; a Tabela~\ref{tab:stride} resume sua distribuição e apresenta exemplos de vetores de ataque.
 
 \begin{table}[!htbp]
 \caption{Distribuição das ameaças STRIDE identificadas no PwnShop (\texttt{T01--T20}).}
@@ -174,11 +172,7 @@ Categoria STRIDE & IDs & Exemplos de vetores no PwnShop \\
 
 \subsection{Especificação de Casos de Abuso}
 \label{sec:abuse-cases}
-% TODO: Descrever os 10 Casos de Abuso (CA01--CA10) com base em Sindre & Opdahl,
-% destacando os cenários de maior impacto (CA04 RCE via SSTI, CA06/CA08 Account Takeover,
-% CA05 IDOR/Traversal e CA10 fraude na carteira).
-
-Complementando a matriz STRIDE, dez casos de abuso (\texttt{CA01} a \texttt{CA10}) foram especificados segundo a abordagem de \textit{misuse cases}~\citep{sindre2005}, detalhando ator malicioso, pré-condições, fluxo de exploração e impacto.
+Complementando a análise STRIDE, os dez casos de abuso (\texttt{CA01} a \texttt{CA10}) foram especificados como cenários com atores, pré-condições, formas de exploração e impactos~\citep{sindre2005}. Eles abrangem elevação indevida de privilégios, injeções SQL, execução de código por SSTI, acesso não autorizado a pedidos e faturas, falsificação de sessão, XSS, força bruta em OTP, abuso do assistente de IA e fraude na carteira. Entre os cenários de maior impacto estão a execução de código (\texttt{CA04}), o acesso a recursos de terceiros (\texttt{CA05}), o comprometimento de contas (\texttt{CA06} e \texttt{CA08}) e a manipulação do saldo (\texttt{CA10}); esses casos subsidiaram a priorização dos riscos da etapa seguinte.
 
 % ==============================================================================
 \section{Análise, Priorização e Tratamento de Riscos}
@@ -187,21 +181,35 @@ Complementando a matriz STRIDE, dez casos de abuso (\texttt{CA01} a \texttt{CA10
 
 \subsection{Critérios de Avaliação e Priorização}
 \label{sec:matriz-riscos}
-% TODO: Apresentar as escalas de Probabilidade (1--4) e Impacto (1--4), o cálculo
-% Pontuação = P x I (faixas 1--16), a distribuição (10 Críticos, 7 Altos, 3 Médios),
-% a filosofia Exploit Severity First e a nota de rastreabilidade Etapa 1 -> Etapa 2.
+A probabilidade foi estimada pela facilidade de exploração e pelas condições necessárias para concretizá-la; o impacto, pela gravidade das consequências para o sistema e seus usuários. A Tabela~\ref{tab:escala-risco} resume os critérios aplicados.
 
-As ameaças identificadas deram origem a 20 eventos de risco (\texttt{R01} a \texttt{R20}) avaliados segundo critérios explícitos de probabilidade e impacto, resultando em 10 riscos críticos, 7 altos e 3 médios.
+\begin{table}[!htbp]
+\caption{Síntese das escalas de probabilidade e impacto.}
+\centering
+\begin{tblr}{
+  width=\columnwidth,
+  colspec={X[0.25,c] X[1.45,l] X[1.45,l]},
+  cells={font=\footnotesize},
+  colsep=3pt,
+  hlines,
+  row{1}={font=\bfseries, bg=gray9},
+}
+Valor & Probabilidade (P) & Impacto (I) \\
+1 & Baixa: exige condições incomuns ou esforço elevado & Baixo: efeito superficial ou negligenciável \\
+2 & Média-baixa: depende de circunstâncias específicas & Moderado: interrupção temporária ou impacto limitado \\
+3 & Média-alta: explora falhas comuns com ferramentas acessíveis & Alto: exposição parcial de dados ou impacto em usuários \\
+4 & Alta: exploração simples, sem ferramenta especializada & Muito alto: comprometimento amplo, RCE, fraude ou vazamento massivo \\
+\end{tblr}
+\label{tab:escala-risco}
+\end{table}
+
+Cada risco recebeu pontuação \texttt{P} $\times$ \texttt{I}, de 1 a 16: baixo (1--3), médio (4--7), alto (8--11) ou crítico (12--16). Dos 20 riscos (\texttt{R01} a \texttt{R20}), 10 foram classificados como críticos, 7 como altos e 3 como médios. A priorização seguiu o princípio \textit{Exploit Severity First}, dando precedência a riscos de execução remota de código e comprometimento amplo de dados, seguidos por ameaças à autenticação e à integridade financeira. Os riscos mantêm rastreabilidade às ameaças STRIDE e aos casos de abuso da Etapa 1; seis deles (\texttt{R05}, \texttt{R12}, \texttt{R15}, \texttt{R16}, \texttt{R19} e \texttt{R20}) detalham condições identificadas na análise técnica da Etapa 2.
 
 \subsection{Plano de Tratamento e Alinhamento ao NIST CSF 2.0}
 \label{sec:nist}
-% TODO: Detalhar a estratégia híbrida (Reduzir 19 riscos, Evitar VulnBank, Compartilhar
-% recarga via gateway PCI-DSS Level 1 com webhooks HMAC e guardrails no Groq LLM),
-% o mapeamento nas seis funções do NIST CSF 2.0 (Govern, Identify, Protect, Detect,
-% Respond, Recover), as 4 ondas de implementação e as estimativas de risco residual
-% (Tabela \ref{tab:riscos-criticos}).
+O plano de tratamento adotou uma estratégia híbrida alinhada ao NIST CSF 2.0~\citep{nist2024csf}: reduzir 19 riscos com controles internos, evitar a integração operacional com o VulnBank e compartilhar o processamento de recargas com um provedor de pagamentos certificado PCI-DSS Level 1, que comunicaria aprovações por webhooks autenticados com HMAC. Para o assistente Groq, foram previstos guardrails de entrada e saída e limites de uso. O CSF organiza essas ações em seis funções: Govern e Identify orientam a governança e o conhecimento dos ativos e riscos; Protect, Detect, Respond e Recover abrangem proteção, monitoramento, resposta a incidentes e recuperação.
 
-O tratamento dos riscos adotou o NIST CSF 2.0~\citep{nist2024csf} e uma estratégia híbrida que combina mitigação interna, eliminação do gateway vulnerável VulnBank e transferência de liquidação bancária para processador certificado PCI-DSS (Tabela~\ref{tab:riscos-criticos}).
+A implementação dos controles foi planejada em quatro ondas: (1) RCE, injeção SQL e uploads; (2) autenticação, sessões, RBAC e carteira; (3) privacidade, APIs externas e segurança de IA; e (4) hardening, resiliência a DoS e auditoria. Para os nove riscos prioritários da Tabela~\ref{tab:riscos-criticos}, a Etapa 2 projetou risco residual baixo para oito e médio para R06, condicionado à implementação dos controles. Essas estimativas são projeções de planejamento, não resultados de segurança validados; sua confirmação depende de testes nas etapas seguintes.
 
 \begin{table*}[t]
 \caption{Síntese dos nove riscos críticos prioritários selecionados para a arquitetura segura.}
@@ -235,44 +243,39 @@ R11 & T11, T12 / CA05 & IDOR em pedidos e faturas (PII) & 12 & Reduzir & Gov. \&
 
 \subsection{Requisitos de Segurança e Mapeamento de Vulnerabilidades}
 \label{sec:requisitos}
-% TODO: Apresentar os nove requisitos verificáveis (RS01--RS09) derivados dos riscos
-% prioritários e seu relacionamento com catálogos CWE, OWASP Top 10 (2021) e OWASP ASVS
-% (Tabela \ref{tab:requisitos}).
-
-Cada risco prioritário foi convertido em um requisito de segurança verificável (\texttt{RS01} a \texttt{RS09}) e vinculado às referências CWE~\citep{mitre_cwe}, OWASP Top 10~\citep{owasp2021top10} e OWASP ASVS~\citep{owasp_asvs}, conforme estrutura da Tabela~\ref{tab:requisitos}.
+Os riscos selecionados na Etapa 2 foram desdobrados em nove requisitos verificáveis (\texttt{RS01} a \texttt{RS09}). A Tabela~\ref{tab:requisitos} relaciona cada requisito ao risco de origem, às categorias CWE e OWASP Top 10, às seções pertinentes do OWASP ASVS v4.0.3 quando especificadas, ao controle arquitetural e à decisão correspondente~\citep{mitre_cwe,owasp2021top10,owasp_asvs}.
 
 \begin{table*}[t]
 \caption{Mapeamento entre riscos prioritários, requisitos (\texttt{RS01--RS09}), catálogos e decisões (\texttt{D01--D09}).}
 \centering
 \begin{tblr}{
   width=\textwidth,
-  colspec={X[0.65,c] X[0.5,c] X[1.4,l] X[2.3,l] X[0.6,c]},
+  colspec={X[0.65,c] X[0.45,c] X[1.35,l] X[0.55,c] X[2.0,l] X[0.55,c]},
   cells={font=\small},
   colsep=4pt,
   hlines,
   row{1}={font=\bfseries, bg=gray9},
 }
-Requisito & Risco & CWE / OWASP & Controle Especificado & Decisão \\
-RS01 & R10 & CWE-1336 / A03:2021 & Banir \texttt{ejs.render}; vitrine via JSON Schema & D01 \\
-RS02 & R07 & CWE-89 / A03:2021 & Prepared Statements universais (\texttt{mysql2}) & D02 \\
-RS03 & R06 & CWE-434, CWE-22 / A04 & Magic bytes, \texttt{path.basename} e pasta \texttt{noexec} & D03 \\
-RS04 & R01 & CWE-307, CWE-287 / A07 & OTP 6 dígitos CSPRNG, TTL 5 min, lockout 15 min & D04 \\
-RS05 & R02 & CWE-798, CWE-384 / A02 & \texttt{SESSION\_SECRET} 256-bit em env e flags seguras & D05 \\
-RS06 & R19 & CWE-862, CWE-285 / A01 & Middleware RBAC centralizado em \texttt{/admin/*} (403) & D06 \\
-RS07 & R05 & CWE-362 / A04:2021 & Atualização atômica / ACID e idempotência & D07 \\
-RS08 & R08 & CWE-778 / A09:2021 & Audit Log append-only sem segredos em texto claro & D08 \\
-RS09 & R11 & CWE-639 / A01:2021 & Validação de titularidade no backend (HTTP 403) & D09 \\
+Requisito & Risco & CWE / Top 10 & ASVS v4.0.3 & Controle especificado & Decisão \\
+RS01 & R10 & CWE-1336 / A03:2021 & V5 & Banir \texttt{ejs.render}; vitrine via JSON Schema & D01 \\
+RS02 & R07 & CWE-89 / A03:2021 & -- & Prepared Statements universais (\texttt{mysql2}) & D02 \\
+RS03 & R06 & CWE-434, CWE-22 / A04 & V12 & Magic bytes, \texttt{path.basename} e pasta \texttt{noexec} & D03 \\
+RS04 & R01 & CWE-307, CWE-287 / A07 & V2 & OTP 6 dígitos CSPRNG, TTL 5 min, lockout 15 min & D04 \\
+RS05 & R02 & CWE-798, CWE-384 / A02 & V3 & \texttt{SESSION\_SECRET} 256-bit em env e flags seguras & D05 \\
+RS06 & R19 & CWE-862, CWE-285 / A01 & V4 & Middleware RBAC centralizado em \texttt{/admin/*} (403) & D06 \\
+RS07 & R05 & CWE-362 / A04:2021 & V11 & Atualização atômica / ACID e idempotência & D07 \\
+RS08 & R08 & CWE-778 / A09:2021 & V7 & Audit Log append-only sem segredos em texto claro & D08 \\
+RS09 & R11 & CWE-639 / A01:2021 & V4 & Validação de titularidade no backend (HTTP 403) & D09 \\
 \end{tblr}
 \label{tab:requisitos}
 \end{table*}
 
 \subsection{Decisões Arquiteturais e Visão do Estado-Alvo}
 \label{sec:decisoes-arq}
-% TODO: Explicar as nove decisões arquiteturais (D01--D09) agrupadas pelos três eixos,
-% o posicionamento dos controles entre as fronteiras TB1--TB3 e o banimento do VulnBank
-% na arquitetura-alvo representada na Figura \ref{fig:arquitetura}.
 
-A Figura~\ref{fig:arquitetura} ilustra o estado-alvo da arquitetura segura do PwnShop, evidenciando o posicionamento dos controles \texttt{RS01} a \texttt{RS09}, o isolamento do armazenamento e a substituição do gateway VulnBank por integração PCI-DSS com webhooks HMAC.
+As nove decisões arquiteturais foram organizadas em três eixos. AppSec (\texttt{D01--D03}) restringe a personalização de vitrines, centraliza consultas parametrizadas e valida uploads. Autenticação e infraestrutura (\texttt{D04--D06}) fortalecem o OTP e as sessões e centralizam o controle de acesso administrativo. Governança e finanças (\texttt{D07--D09}) protegem as operações da carteira, estruturam a auditoria e verificam a autorização de faturas no servidor.
+
+Os controles são posicionados conforme as fronteiras de confiança identificadas na modelagem: \texttt{TB1} separa clientes e aplicação; \texttt{TB2}, a aplicação dos recursos internos de persistência; e \texttt{TB3}, os serviços externos. A Figura~\ref{fig:arquitetura} apresenta essa organização no estado-alvo proposto. Nesse desenho, o VulnBank é descontinuado e a recarga da carteira passa a usar um processador PCI-DSS Level 1, com webhooks autenticados por HMAC. O diagrama representa decisões de projeto, não uma implantação integral desses componentes.
 
 \begin{figure*}[t]
 \centering
@@ -288,12 +291,9 @@ A Figura~\ref{fig:arquitetura} ilustra o estado-alvo da arquitetura segura do Pw
 
 \subsection{Controle de Autorização e Concorrência (Governança e Finanças)}
 \label{sec:codigo-gov}
-% TODO: Detalhar a Prática 1 (RS09 - correção de IDOR em /order/:id retornando HTTP 403
-% via 403.ejs, testes TS01--TS02 e Figura \ref{fig:403}) e a Prática 2 (RS07 - substituição
-% de SELECT+UPDATE por incremento atômico wallet_amount = wallet_amount + ?, testes TS03--TS04
-% eliminando Lost Update de 500 NGN, mantendo a decisão arquitetural contra o VulnBank).
+Na Prática 1, referente ao requisito \texttt{RS09}, a consulta de pedidos passou a verificar a titularidade no servidor usando o identificador do usuário autenticado. O acesso a pedido de terceiro é negado com HTTP 403; os testes \texttt{TS01} e \texttt{TS02} cobrem, respectivamente, o acesso autorizado e a tentativa indevida. A Figura~\ref{fig:403} registra o bloqueio. Para faturas, a consulta também filtra pelo usuário, embora o endurecimento da leitura de arquivos contra \textit{path traversal} permaneça fora do escopo desta prática.
 
-As Práticas 1 e 2 foram implementadas segundo recomendações da OWASP Cheat Sheet Series~\citep{owasp_cheatsheet}, com definição prévia dos casos de teste \texttt{TS01} a \texttt{TS04} e comprovação visual de bloqueio HTTP 403 em pedidos de terceiros (Figura~\ref{fig:403}).
+Na Prática 2 (\texttt{RS07}), a sequência de leitura e gravação do saldo foi substituída por um incremento atômico parametrizado no banco (\texttt{wallet\_amount = wallet\_amount + ?}), reduzindo o risco de perda de créditos concorrentes (\textit{lost update}). Os testes \texttt{TS03} e \texttt{TS04} comparam o cenário vulnerável a uma simulação de créditos concorrentes, cujo saldo esperado é de 1.800 NGN a partir de 1.000 NGN, 500 NGN e 300 NGN. As práticas seguem recomendações da OWASP Cheat Sheet Series~\citep{owasp_cheatsheet}.
 
 \begin{figure}[!htbp]
 \centering
