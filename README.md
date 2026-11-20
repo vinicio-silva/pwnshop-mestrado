@@ -29,6 +29,7 @@ Conforme as diretrizes oficiais do trabalho da disciplina (detalhadas em [docs/e
 | **Etapa 6** | Monitoramento e Detecção de Intrusões | Concluída | 📄 **[docs/roteiros/etapa-6-deteccao-de-intrusoes.md](docs/roteiros/etapa-6-deteccao-de-intrusoes.md)** |
 | **Etapa 7** | **DevSecOps e Apresentação Final** | Concluída | 📄 **[docs/roteiros/etapa-7-devsecops-e-video.md](docs/roteiros/etapa-7-devsecops-e-video.md)** |
 | **Slides** | **Apresentação Final da Disciplina (14 slides · 3×5 min)** | Concluída | 📊 **[Apresentação Final (PDF)](docs/apresentacao/Apresentação.pdf)** *(backup v1 na pasta)* |
+| **Artigo** | **Artigo Científico (Template SBC Reviews 2025)** | Estruturado *(em redação)* | 📝 **[Artigo_PwnShop.tex](docs/artigo/Artigo_PwnShop.tex)** · [Guia Overleaf](docs/artigo/README.md) |
 
 ---
 
