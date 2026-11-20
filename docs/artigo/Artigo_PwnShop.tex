@@ -11,7 +11,8 @@
 \usepackage[bottom]{footmisc}
 \usepackage{tabularray}
 \usepackage{afterpage}
-\usepackage{url}
+\usepackage{xurl}
+\Urlmuskip=0mu plus 1mu
 \usepackage{pifont}
 
 \setcitestyle{square}
@@ -24,6 +25,35 @@
 \hypersetup{colorlinks,breaklinks,
             linkcolor=darkblue,urlcolor=darkblue,
             anchorcolor=darkblue,citecolor=darkblue}
+
+% Ajustes de compatibilidade para sbcreviews-2025.cls sob XeLaTeX (sem alterar o .cls)
+\setlength{\emergencystretch}{1.5em}
+
+\renewenvironment{mail}{%
+  \vskip4pt\noindent\mailfont{\upshape\textcolor{blue}{\faEnvelope}~}%
+}{\vskip-6pt}
+
+\renewenvironment{keywords}{%
+  \noindent\keywordfont{\sffamily\textbf{Keywords: }}%
+}{\par\vskip2pt{\rightskip0pt\noindent\rule{\linewidth}{.27pt}\par}\vskip2pt}
+
+\renewenvironment{dates}{\vskip2pt\noindent\datefont}%
+{\par\vskip0pt{\rightskip0pt\noindent\rule{\linewidth}{.27pt}\par}\vskip12pt}
+
+\makeatletter
+\fancypagestyle{plain}{%
+  \setlength{\headheight}{50pt}
+  \addtolength{\topmargin}{-14pt}
+  \fancyhf{}
+  \lhead{\footnotesize%
+    \vskip6pt\emph{\@jtitle}\ifdefempty{\@jid}{}%
+    \ifdefempty{\@issn}{}{\par\vskip3pt ISSN:\space\href{https://portal.issn.org/resource/ISSN/\@issn}{\@issn}}%
+    \ifdefempty{\@doi}{}{~~$\bullet$~~doi:\space\href{https://doi.org/\@doi}{\@doi}}%
+    \ifdefempty{\@copyrightstatement}{}{\par\vskip3pt{\scriptsize\faCreativeCommons~~\@copyrightstatement.}}%
+  }
+  \cfoot{}
+}
+\makeatother
 
 \jid{ROCS}
 \jtitle{PGC308F --- Engenharia de Software Seguro (FACOM/UFU), 2026}
@@ -71,7 +101,7 @@ Secure Software Engineering, Threat Modeling, STRIDE, NIST CSF 2.0, Secure Codin
 \end{keywords}
 
 \begin{dates}
-\noindent{\sffamily\textbf{Disciplina:}} PGC308F --- Engenharia de Software Seguro (PPGCO / FACOM / UFU) $\bullet$ {\sffamily\textbf{Ano:}} 2026
+{\sffamily\textbf{Disciplina:}} PGC308F --- Engenharia de Software Seguro (PPGCO / FACOM / UFU) $\bullet$ {\sffamily\textbf{Ano:}} 2026
 \end{dates}
 
 \end{frontmatter}
@@ -120,12 +150,14 @@ A condução técnica segue uma progressão encadeada em sete fases, garantindo 
 
 Aplicou-se a abordagem \textit{STRIDE-per-Element}~\citep{shostack2014} aos Diagramas de Fluxo de Dados do PwnShop, resultando na identificação de 20 ameaças concretas (\texttt{T01} a \texttt{T20}), sumarizadas na Tabela~\ref{tab:stride}.
 
-\begin{table}[!ht]
+\begin{table}[!htbp]
 \caption{Distribuição das ameaças STRIDE identificadas no PwnShop (\texttt{T01--T20}).}
 \centering
 \begin{tblr}{
   width=\columnwidth,
   colspec={X[1.3,l] X[0.8,c] X[2.2,l]},
+  cells={font=\footnotesize},
+  colsep=4pt,
   hlines,
   row{1}={font=\bfseries, bg=gray9},
 }
@@ -171,12 +203,14 @@ As ameaças identificadas deram origem a 20 eventos de risco (\texttt{R01} a \te
 
 O tratamento dos riscos adotou o NIST CSF 2.0~\citep{nist2024csf} e uma estratégia híbrida que combina mitigação interna, eliminação do gateway vulnerável VulnBank e transferência de liquidação bancária para processador certificado PCI-DSS (Tabela~\ref{tab:riscos-criticos}).
 
-\begin{table*}[!ht]
+\begin{table*}[t]
 \caption{Síntese dos nove riscos críticos prioritários selecionados para a arquitetura segura.}
 \centering
 \begin{tblr}{
   width=\textwidth,
-  colspec={X[0.45,c] X[0.9,c] X[2.3,l] X[0.45,c] X[1.3,l] X[1.2,l]},
+  colspec={X[0.5,c] X[0.95,c] X[2.25,l] X[0.5,c] X[1.3,l] X[1.1,l]},
+  cells={font=\small},
+  colsep=4pt,
   hlines,
   row{1}={font=\bfseries, bg=gray9},
 }
@@ -187,7 +221,7 @@ R06 & T05, T12 / CA07 & Upload malicioso / Web Shell & 12 & Reduzir & AppSec \\
 R01 & T15 / CA08 & Força bruta em OTP / bypass de 2FA & 16 & Reduzir & DevSecOps / Auth \\
 R02 & T02, T09 / CA06 & Forja de sessão por segredo fraco & 12 & Reduzir & DevSecOps / Infra \\
 R19 & T18+ & Falha de RBAC em rotas \texttt{/admin} & 12 & Reduzir & DevSecOps / Authz \\
-R05 & T19+ / CA10 & Race Condition na carteira digital & 12 & Reduzir/Evitar/Comp. & Gov. \& Finanças \\
+R05 & T19+ / CA10 & Race Condition na carteira digital & 12 & Reduzir, Evitar e Comp. & Gov. \& Finanças \\
 R08 & T08, T10 & Ausência de trilhas de auditoria íntegras & 12 & Reduzir & Gov. \& Finanças \\
 R11 & T11, T12 / CA05 & IDOR em pedidos e faturas (PII) & 12 & Reduzir & Gov. \& Finanças \\
 \end{tblr}
@@ -207,12 +241,14 @@ R11 & T11, T12 / CA05 & IDOR em pedidos e faturas (PII) & 12 & Reduzir & Gov. \&
 
 Cada risco prioritário foi convertido em um requisito de segurança verificável (\texttt{RS01} a \texttt{RS09}) e vinculado às referências CWE~\citep{mitre_cwe}, OWASP Top 10~\citep{owasp2021top10} e OWASP ASVS~\citep{owasp_asvs}, conforme estrutura da Tabela~\ref{tab:requisitos}.
 
-\begin{table*}[!ht]
+\begin{table*}[t]
 \caption{Mapeamento entre riscos prioritários, requisitos (\texttt{RS01--RS09}), catálogos e decisões (\texttt{D01--D09}).}
 \centering
 \begin{tblr}{
   width=\textwidth,
   colspec={X[0.65,c] X[0.5,c] X[1.4,l] X[2.3,l] X[0.6,c]},
+  cells={font=\small},
+  colsep=4pt,
   hlines,
   row{1}={font=\bfseries, bg=gray9},
 }
@@ -238,7 +274,7 @@ RS09 & R11 & CWE-639 / A01:2021 & Validação de titularidade no backend (HTTP 4
 
 A Figura~\ref{fig:arquitetura} ilustra o estado-alvo da arquitetura segura do PwnShop, evidenciando o posicionamento dos controles \texttt{RS01} a \texttt{RS09}, o isolamento do armazenamento e a substituição do gateway VulnBank por integração PCI-DSS com webhooks HMAC.
 
-\begin{figure*}[!ht]
+\begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figuras/fig-arquitetura-segura.png}
 \caption{Arquitetura segura proposta para o PwnShop no estado-alvo, organizada por fronteiras de confiança (\texttt{TB1--TB3}) e controles por eixo.}
@@ -259,7 +295,7 @@ A Figura~\ref{fig:arquitetura} ilustra o estado-alvo da arquitetura segura do Pw
 
 As Práticas 1 e 2 foram implementadas segundo recomendações da OWASP Cheat Sheet Series~\citep{owasp_cheatsheet}, com definição prévia dos casos de teste \texttt{TS01} a \texttt{TS04} e comprovação visual de bloqueio HTTP 403 em pedidos de terceiros (Figura~\ref{fig:403}).
 
-\begin{figure}[!ht]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\columnwidth]{figuras/fig-evidencia-403.png}
 \caption{Bloqueio HTTP 403 Forbidden obtido no teste \texttt{TS02} após correção de IDOR na rota \texttt{/order/24}.}
@@ -276,10 +312,10 @@ As Práticas 1 e 2 foram implementadas segundo recomendações da OWASP Cheat Sh
 
 As Práticas 3, 4 e 5 blindaram as fronteiras de autenticação, sessão e privilégios administrativos no arquivo central \texttt{src/app.js}, tendo sido validadas pelos testes \texttt{TS05} a \texttt{TS10} e pela evidência de bloqueio temporário em tela (Figura~\ref{fig:otp}).
 
-\begin{figure}[!ht]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\columnwidth]{figuras/fig-evidencia-otp-lockout.png}
-\caption{Bloqueio temporário de 15 minutos acionado na rota \texttt{/verify-otp} após três tentativas incorretas consecutivas (\texttt{TS06}).}
+\caption{Bloqueio temporário de 15 minutos acionado na rota \texttt{/verify-\allowbreak otp} após três tentativas incorretas consecutivas (\texttt{TS06}).}
 \label{fig:otp}
 \end{figure}
 
@@ -306,26 +342,28 @@ O projeto entregou cinco práticas de código seguro entre os eixos de Governan�
 
 A verificação dinâmica automatizada (DAST) foi conduzida com o OWASP ZAP 2.17.0~\citep{owasp_zap} em ambiente local controlado, mapeando 59 endpoints e gerando 11 tipos de alerta (Figura~\ref{fig:zap}), dentre os quais três configurações HTTP transversais foram analisadas na Tabela~\ref{tab:zap}.
 
-\begin{figure}[!ht]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\columnwidth]{figuras/fig-evidencia-zap-alertas.png}
 \caption{Árvore dos 11 alertas identificados na sessão de varredura com OWASP ZAP em \texttt{http://localhost:3000}.}
 \label{fig:zap}
 \end{figure}
 
-\begin{table*}[!ht]
+\begin{table*}[t]
 \caption{Análise dos três achados selecionados na varredura automatizada com OWASP ZAP.}
 \centering
 \begin{tblr}{
   width=\textwidth,
-  colspec={X[0.45,c] X[1.35,l] X[0.65,c] X[1.5,l] X[1.05,l] X[1.6,l]},
+  colspec={X[0.35,c] X[1.2,l] X[0.65,c] X[1.45,l] X[1.05,l] X[1.9,l]},
+  cells={font=\small},
+  colsep=4pt,
   hlines,
   row{1}={font=\bfseries, bg=gray9},
 }
 ID & Alerta ZAP & Risco & Possível Impacto & OWASP / CWE & Correção Proposta \\
-A01 & CSP Header Not Set & R13 & Exposição ampliada a injeção de scripts (XSS) & A05:2021 / CWE-693 & Definir \texttt{Content-Security-Policy} restritiva via \texttt{helmet} \\
-A02 & Missing Anti-clickjacking & T17 & Incorporação da aplicação em \texttt{<iframe>} malicioso & A05:2021 / CWE-1021 & Configurar \texttt{X-Frame-Options: SAMEORIGIN} e \texttt{frame-ancestors} \\
-A03 & X-Content-Type-Options & R06 / T05 & Interpretação indevida de MIME (\textit{MIME sniffing}) & A05:2021 / CWE-693 & Incluir \texttt{X-Content-Type-Options: nosniff} globalmente \\
+A01 & CSP Header Not Set & R13 & Exposição ampliada a injeção de scripts (XSS) & A05:2021 / CWE-693 & Definir \texttt{Content-\allowbreak Security-\allowbreak Policy} restritiva via \texttt{helmet} \\
+A02 & Missing Anti-clickjacking & T17 & Incorporação da aplicação em \texttt{<iframe>} malicioso & A05:2021 / CWE-1021 & Configurar \texttt{X-\allowbreak Frame-\allowbreak Options: SAMEORIGIN} e \texttt{frame-\allowbreak ancestors} \\
+A03 & X-Content-Type-Options & R06 / T05 & Interpretação indevida de MIME (\textit{MIME sniffing}) & A05:2021 / CWE-693 & Incluir \texttt{X-\allowbreak Content-\allowbreak Type-\allowbreak Options: nosniff} globalmente \\
 \end{tblr}
 \label{tab:zap}
 \end{table*}
@@ -353,17 +391,19 @@ A triagem contextual dos demais oito alertas destacou o apontamento de risco alt
 
 Em complemento aos controles preventivos, foram definidos requisitos de registro em \texttt{audit\_log} sem exposição de credenciais e especificadas três regras de detecção (\texttt{RD01} a \texttt{RD03}) vinculadas aos riscos críticos de autenticação, autorização e carteira (Tabela~\ref{tab:regras-deteccao}).
 
-\begin{table*}[!ht]
+\begin{table*}[t]
 \caption{Regras propostas de monitoramento e detecção de intrusões (\texttt{RD01--RD03}).}
 \centering
 \begin{tblr}{
   width=\textwidth,
   colspec={X[0.6,c] X[0.6,c] X[1.3,l] X[2.0,l] X[1.7,l]},
+  cells={font=\small},
+  colsep=4pt,
   hlines,
   row{1}={font=\bfseries, bg=gray9},
 }
 Regra & Risco & Fonte de Dados & Condição de Alerta & Resposta Inicial \\
-RD01 & R01 & \texttt{audit\_log} (\texttt{LOGIN\_FAILED}, \texttt{OTP\_*}) & $\geq 5$ falhas em 5 min ou \texttt{OTP\_LOCKOUT\_TRIGGERED} & Alertar equipe, registrar IP e manter lockout (15 min) \\
+RD01 & R01 & \texttt{audit\_log} (\texttt{LOGIN\_\allowbreak FAILED}, \texttt{OTP\_\allowbreak *}) & $\geq 5$ falhas em 5 min ou \texttt{OTP\_\allowbreak LOCKOUT\_\allowbreak TRIGGERED} & Alertar equipe, registrar IP e manter lockout (15 min) \\
 RD02 & R11 & Logs HTTP e autorização (403) & $\geq 3$ acessos negados a terceiros em 5 min & Alertar possível exploração IDOR e enviar à triagem \\
 RD03 & R05 & Transações e saldo da carteira & Idempotência duplicada, divergência ou rajada & Preservar logs; se triagem confirmar, suspender carteira \\
 \end{tblr}
@@ -379,7 +419,7 @@ RD03 & R05 & Transações e saldo da carteira & Idempotência duplicada, diverg�
 
 A integração contínua das práticas analisadas é consolidada no pipeline DevSecOps conceitual da Figura~\ref{fig:pipeline}, estruturado em oito etapas encadeadas por quatro \textit{Security Gates} de aprovação e retroalimentação contínua.
 
-\begin{figure*}[!ht]
+\begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figuras/fig-pipeline-devsecops.png}
 \caption{Pipeline DevSecOps conceitual proposto para o PwnShop, evidenciando etapas de verificação, pontos de bloqueio e retorno contínuo.}
@@ -442,7 +482,8 @@ A plataforma PwnShop contém vulnerabilidades intencionais de caráter exclusiva
 
 \end{declarations}
 
+{\setlength{\emergencystretch}{2em}%
 \bibliographystyle{apalike-sol}
-\bibliography{refs}
+\bibliography{refs}}
 
 \end{document}
