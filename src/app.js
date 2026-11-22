@@ -2001,11 +2001,17 @@ app.get('/api/v1/events', (req, res) => {
 app.get('/admin/security', requireAdmin, (req, res) => {
     const search = req.query.search || '';
 
-    const sql = search
-        ? `SELECT a.*, u.username FROM audit_log a LEFT JOIN users u ON a.user_id = u.id WHERE a.action LIKE '%${search}%' OR a.detail LIKE '%${search}%' ORDER BY a.created_at DESC LIMIT 200`
-        : 'SELECT a.*, u.username FROM audit_log a LEFT JOIN users u ON a.user_id = u.id ORDER BY a.created_at DESC LIMIT 200';
+    let sql;
+    let params = [];
+    if (search) {
+        sql = `SELECT a.*, u.username FROM audit_log a LEFT JOIN users u ON a.user_id = u.id WHERE a.action LIKE ? OR a.detail LIKE ? ORDER BY a.created_at DESC LIMIT 200`;
+        const pattern = `%${String(search).replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_')}%`;
+        params = [pattern, pattern];
+    } else {
+        sql = 'SELECT a.*, u.username FROM audit_log a LEFT JOIN users u ON a.user_id = u.id ORDER BY a.created_at DESC LIMIT 200';
+    }
 
-    db.query(sql, (err, auditLogs) => {
+    db.query(sql, params, (err, auditLogs) => {
         if (err) auditLogs = [];
         res.render('admin', {
             user: req.session.user,
