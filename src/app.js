@@ -14,6 +14,7 @@ const http = require('http');
 const https = require('https');
 const app = express();
 const { processStorefrontInput, themeToInlineStyle } = require('./security/storefrontTheme');
+const { buildSearchQuery } = require('./security/searchQuery');
 
 const db = mysql.createPool({
     host: process.env.DB_HOST || 'localhost',
@@ -515,8 +516,8 @@ app.get('/', (req, res) => {
 
 app.get('/search', searchLimiter, (req, res) => {
     const query = req.query.q;
-    const sqlQuery = `SELECT * FROM products WHERE name LIKE '%${query}%' OR description LIKE '%${query}%'`;
-    db.query(sqlQuery, (err, products) => {
+    const { sql, params } = buildSearchQuery(query);
+    db.query(sql, params, (err, products) => {
         if (err) return res.send('Database error: ' + err.sqlMessage);
         res.render('search-results', { user: req.session.user, products, query });
     });
@@ -693,9 +694,9 @@ app.get('/login', (req, res) => {
 app.post('/login', loginLimiter, (req, res) => {
     const { username, password, next } = req.body;
 
-    const query = `SELECT * FROM users WHERE (username='${username}' OR email='${username}')`;
+    const query = 'SELECT * FROM users WHERE (username=? OR email=?)';
 
-    db.query(query, (err, results) => {
+    db.query(query, [username, username], (err, results) => {
         if (err) {
             auditLog(null, 'SQLI_ATTEMPT', `endpoint: POST /login | input: ${username}`, req);
             return res.render('login', { error: 'Database error: ' + err.sqlMessage, username, next: next || '' });
@@ -861,8 +862,8 @@ app.get('/admin/login', (req, res) => res.render('admin-login', { error: null })
 app.post('/admin/login', adminLoginLimiter, (req, res) => {
     const { username, password } = req.body;
 
-    const query = `SELECT * FROM users WHERE username='${username}' AND role='admin'`;
-    db.query(query, (err, results) => {
+    const query = "SELECT * FROM users WHERE username=? AND role='admin'";
+    db.query(query, [username], (err, results) => {
         if (err) {
             auditLog(null, 'SQLI_ATTEMPT', `endpoint: POST /admin/login | input: ${username}`, req);
             return res.render('admin-login', { error: 'Database error: ' + err.sqlMessage });
