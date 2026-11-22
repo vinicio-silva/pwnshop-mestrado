@@ -318,11 +318,9 @@ A Prática 4 (\texttt{RS06}) centraliza a autorização das rotas \texttt{/admin
 \label{fig:otp}
 \end{figure}
 
-\subsection{Escopo de Implementação e Backlog AppSec}
-\label{sec:codigo-backlog}
-O grupo implementou cinco práticas de código seguro, acima do mínimo de duas previsto no enunciado. Os testes \texttt{TS03} e \texttt{TS04} simulam, em ambiente controlado, a perda de atualização e o incremento atômico, sem chamar a aplicação nem acessar o banco. Já os testes \texttt{TS05--TS10} são verificações unitárias isoladas, também sem dependência de um banco MySQL ativo. Esses resultados não substituem testes integrados; a documentação registra ainda validações funcionais manuais na aplicação.
-
-As práticas do eixo AppSec (\texttt{RS01--RS03}) permaneceram pendentes de implementação e de testes. As decisões arquiteturais correspondentes definem o tratamento proposto: \texttt{D01}, remover templates dinâmicos fornecidos por vendedores e restringir a personalização a estilos validados; \texttt{D02}, centralizar o acesso ao banco em uma camada que use consultas parametrizadas; e \texttt{D03}, validar uploads no servidor, sanitizar nomes de arquivos e armazená-los em volume sem permissão de execução. Essas medidas constituem o backlog de evolução e não são contabilizadas entre as práticas entregues.
+\subsection{AppSec: SSTI, SQL Injection e Upload Seguro}
+\label{sec:codigo-appsec}
+O grupo implementou oito práticas de código seguro, acima do mínimo de duas previsto no enunciado. Além das cinco práticas de governança/finanças e autenticação, o eixo AppSec entregou \texttt{RS01--RS03}. Em \texttt{RS01}, as rotas \texttt{/seller/preview} deixam de chamar \texttt{ejs.render} sobre entrada do vendedor e aceitam apenas tema validado por allowlist ou tagline estática com escape HTML. Em \texttt{RS02}, a busca (\texttt{GET /search}), os logins (\texttt{POST /login} e \texttt{POST /admin/login}) e a consulta de auditoria administrativa passam a usar prepared statements com placeholders \texttt{?}. Em \texttt{RS03}, uploads de produto e avatar são sanitizados com \texttt{path.basename}, rejeitam SVG e validam magic bytes de imagem. Os testes \texttt{TS11--TS16} (\texttt{tests/test-etapa4-victor.js}) reportaram seis verificações aprovadas; os testes \texttt{TS03--TS10} permanecem como suítes unitárias isoladas dos demais eixos.
 
 % ==============================================================================
 \section{Verificação Automatizada de Vulnerabilidades}
@@ -363,7 +361,7 @@ A03 & X-Content-Type-Options & R06 / T05 & Interpretação indevida de MIME (\te
 
 \subsection{Triagem dos Demais Alertas, Limitações e Falsos Positivos}
 \label{sec:zap-triagem}
-Entre os oito alertas restantes, o ZAP apontou risco alto de injeção SQL em \texttt{POST /register} (CWE-89, confiança média), corroborando o risco \texttt{R07} e o requisito \texttt{RS02}, ainda pendentes no backlog AppSec. Esse achado não integrou o recorte A01--A03, focado em cabeçalhos HTTP transversais. Os demais alertas incluíram ausência de tokens anti-CSRF e do atributo de \ac{sri}, exposição de \texttt{X-Powered-By}, um possível falso positivo relacionado a timestamps Unix e três alertas informativos, que requerem análise contextual antes de serem tratados como vulnerabilidades confirmadas.
+Entre os oito alertas restantes, o ZAP apontou risco alto de injeção SQL em \texttt{POST /register} (CWE-89, confiança média), correlacionado ao risco \texttt{R07} e ao requisito \texttt{RS02}. A revisão do código mostrou que o \texttt{INSERT} de cadastro já utilizava placeholders \texttt{?}, e a Etapa 4 parametrizou também busca e logins; o alerta foi tratado como falso positivo ou ruído de scanner. Esse achado não integrou o recorte A01--A03, focado em cabeçalhos HTTP transversais. Os demais alertas incluíram ausência de tokens anti-CSRF e do atributo de \ac{sri}, exposição de \texttt{X-Powered-By}, um possível falso positivo relacionado a timestamps Unix e três alertas informativos, que requerem análise contextual antes de serem tratados como vulnerabilidades confirmadas.
 
 A varredura teve cobertura limitada por ter sido executada sem autenticação: 91\% das respostas foram HTTP \texttt{4xx}, e o fluxo de segundo fator não foi concluído. Assim, rotas protegidas, como \texttt{/admin/*}, \texttt{/order/:id} e \texttt{/wallet/*}, não receberam análise ativa aprofundada. Além disso, alertas passivos de cabeçalho também apareceram em respostas \texttt{404}, inclusive em \texttt{/sitemap.xml}; esse resultado, junto ao alerta de timestamp de baixa confiança, reforça a necessidade de triagem humana.
 
@@ -414,7 +412,7 @@ Uma exceção deve documentar o risco aceito, a justificativa, o responsável, o
 \section{Discussão, Limitações e Lições Aprendidas}
 \label{sec:discussao}
 % ==============================================================================
-O trabalho articulou modelagem de ameaças, priorização de riscos, decisões arquiteturais, implementação de controles e verificações. A rastreabilidade entre essas etapas ajudou a selecionar práticas para problemas concretos, enquanto a análise com ZAP também evidenciou riscos que permaneceram no backlog. A experiência reforça que identificar e especificar um controle não equivale a implementá-lo ou comprovar sua eficácia; essa distinção também orientou a proposta de pipeline, que mantém verificações automatizadas como trabalho futuro.
+O trabalho articulou modelagem de ameaças, priorização de riscos, decisões arquiteturais, implementação de controles e verificações. A rastreabilidade entre essas etapas ajudou a selecionar práticas para problemas concretos, incluindo a remediação AppSec (\texttt{RS01--RS03}) com testes \texttt{TS11--TS16}. A análise com ZAP também evidenciou limitações de cobertura (varredura não autenticada) e a necessidade de triagem humana de alertas. A experiência reforça que identificar e especificar um controle não equivale a implementá-lo ou comprovar sua eficácia; essa distinção também orientou a proposta de pipeline, que mantém verificações automatizadas como trabalho futuro.
 
 Os riscos associados ao assistente de IA, como injeção de instruções e esgotamento da cota de uso (\texttt{R03} e \texttt{R17}), foram considerados no tratamento e relacionados a guardrails e limites de uso. Essas medidas permanecem propostas, sem validação experimental neste trabalho, em consonância com os riscos discutidos para aplicações baseadas em modelos de linguagem~\citep{owasp_llm}.
 
@@ -426,7 +424,7 @@ Os resultados têm limitações de escopo: a aplicação foi executada em ambien
 % ==============================================================================
 Este trabalho aplicou práticas de engenharia de software seguro ao PwnShop, conectando a modelagem STRIDE e os casos de abuso à priorização de riscos, aos requisitos e às decisões arquiteturais. Foram avaliados 20 riscos, dos quais 10 críticos, 7 altos e 3 médios; definidos nove requisitos e nove decisões arquiteturais; e implementadas cinco práticas de código seguro com testes e evidências. A varredura com ZAP mapeou 59 endpoints e identificou 11 tipos de alerta, três dos quais foram analisados. Também foram propostas três regras de detecção e um pipeline conceitual de oito etapas.
 
-Os resultados mostram como a rastreabilidade pode orientar controles ao longo do ciclo de desenvolvimento, mas permanecem limitados ao ambiente local e aos escopos de teste e varredura descritos. Como trabalhos futuros, propõem-se implementar e testar os requisitos AppSec \texttt{RS01--RS03}, ampliar os testes de integração com MySQL, realizar uma varredura dinâmica autenticada, incorporar análise estática, busca de segredos e dependências à automação \ac{cicd} e validar experimentalmente os controles previstos para o assistente de IA.
+Os resultados mostram como a rastreabilidade pode orientar controles ao longo do ciclo de desenvolvimento, mas permanecem limitados ao ambiente local e aos escopos de teste e varredura descritos. Como trabalhos futuros, propõem-se ampliar os testes de integração com MySQL, realizar uma varredura dinâmica autenticada, incorporar análise estática, busca de segredos e dependências à automação \ac{cicd} e validar experimentalmente os controles previstos para o assistente de IA.
 
 % ==============================================================================
 \begin{declarations}
@@ -440,7 +438,7 @@ Este trabalho foi desenvolvido no âmbito acadêmico da pós-graduação sem fin
 \end{funding}
 
 \begin{contributions}
-Todos os autores contribuíram para a concepção da análise de segurança no PwnShop. AFA atuou na modelagem, governança, segurança financeira, verificação DAST e detecção de intrusões; VGS atuou na definição arquitetural do eixo AppSec; VBS atuou na análise de riscos, mitigação em autenticação/RBAC/sessão, testes automatizados e estruturação DevSecOps. Todos os autores revisaram e aprovaram a estrutura do manuscrito.
+Todos os autores contribuíram para a concepção da análise de segurança no PwnShop. AFA atuou na modelagem, governança, segurança financeira, verificação DAST e detecção de intrusões; VGS atuou na definição arquitetural e na implementação/testes do eixo AppSec (\texttt{RS01--RS03}); VBS atuou na análise de riscos, mitigação em autenticação/RBAC/sessão, testes automatizados e estruturação DevSecOps. Todos os autores revisaram e aprovaram a estrutura do manuscrito.
 \end{contributions}
 
 \begin{interests}
