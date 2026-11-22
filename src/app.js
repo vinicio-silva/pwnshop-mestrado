@@ -13,6 +13,7 @@ const { execFile } = require('child_process');
 const http = require('http');
 const https = require('https');
 const app = express();
+const { processStorefrontInput, themeToInlineStyle } = require('./security/storefrontTheme');
 
 const db = mysql.createPool({
     host: process.env.DB_HOST || 'localhost',
@@ -2787,37 +2788,40 @@ app.get('/invoice', (req, res) => {
 app.post('/seller/preview', sellerPreviewLimiter, (req, res) => {
     if (!req.session.user || !req.session.user.isSeller) return res.redirect('/');
 
-    const template = req.body.template || '';
-    let rendered = null;
-    let saveError = null;
-
-    if (template) {
-        try {
-            const ejs = require('ejs');
-
-            rendered = ejs.render(template, {
-                username:    req.session.user.username,
-                shopName:    req.session.user.username + "'s Store",
-                tagline:     'Quality products, great prices',
-                memberSince: new Date(req.session.user.created_at).getFullYear()
-            });
-            auditLog(req.session.user.id, 'SSTI_TEMPLATE_RENDERED',
-                `template: ${template.substring(0, 200)}`, req);
-        } catch (err) {
-            rendered = null;
-            saveError = 'Template error: ' + err.message;
-        }
+    let themeInput = req.body.theme;
+    if (typeof themeInput === 'string') {
+        try { themeInput = JSON.parse(themeInput); } catch (_) { themeInput = null; }
     }
 
+    const rawTemplate = req.body.template || '';
+    const input = themeInput || rawTemplate;
+    const processed = processStorefrontInput(input);
 
-    const taglineToSave = rendered !== null ? rendered : (template || '');
+    let saveError = null;
+    let taglineToSave = '';
+    let themeJson = null;
+
+    if (!processed.ok) {
+        saveError = processed.error;
+        auditLog(req.session.user.id, 'STOREFRONT_THEME_REJECTED',
+            `reason: ${(processed.error || '').substring(0, 200)}`, req);
+    } else if (processed.mode === 'theme') {
+        themeJson = JSON.stringify(processed.theme);
+        taglineToSave = themeJson;
+        auditLog(req.session.user.id, 'STOREFRONT_THEME_SAVED',
+            `theme: ${themeJson.substring(0, 200)}`, req);
+    } else {
+        taglineToSave = processed.tagline || '';
+        auditLog(req.session.user.id, 'STOREFRONT_TAGLINE_SAVED',
+            `tagline: ${taglineToSave.substring(0, 200)}`, req);
+    }
 
     db.query(
         "ALTER TABLE users ADD COLUMN IF NOT EXISTS seller_tagline TEXT DEFAULT NULL",
         () => {
             db.query(
                 'UPDATE users SET seller_tagline = ? WHERE id = ?',
-                [taglineToSave, req.session.user.id],
+                [saveError ? (req.session.user.seller_tagline || '') : taglineToSave, req.session.user.id],
                 (err) => {
                     if (err) saveError = 'Save failed: ' + err.message;
 
@@ -2827,9 +2831,13 @@ app.post('/seller/preview', sellerPreviewLimiter, (req, res) => {
                     db.query(
                         'SELECT COUNT(*) AS cnt FROM products WHERE seller_id = ? AND available = TRUE',
                         [req.session.user.id],
-                        (e3, rows2) => {
-                            const productCount = (!e3 && rows2.length) ? rows2[0].cnt : 0;
-                            res.redirect('/seller/preview?template=' + encodeURIComponent(template) + (saveError ? '&error=1' : '&saved=1'));
+                        () => {
+                            const q = new URLSearchParams();
+                            if (rawTemplate) q.set('template', rawTemplate.substring(0, 500));
+                            if (themeJson) q.set('theme', themeJson);
+                            if (saveError) q.set('error', '1');
+                            else q.set('saved', '1');
+                            res.redirect('/seller/preview?' + q.toString());
                         }
                     );
                 }
@@ -2842,28 +2850,38 @@ app.get('/seller/preview', (req, res) => {
     if (!req.session.user || !req.session.user.isSeller) return res.redirect('/');
 
     const template = req.query.template || '';
+    let themeQuery = req.query.theme || '';
     let rendered = null;
     let rawOutput = null;
+    let themeStyle = '';
+    let previewError = null;
 
-    if (template) {
-        try {
-            const ejs = require('ejs');
-
-            rendered = ejs.render(template, {
-                username:     req.session.user.username,
-                shopName:     req.session.user.username + "'s Store",
-                tagline:      'Quality products, great prices',
-                memberSince:  new Date(req.session.user.created_at).getFullYear()
-            });
-            if (rendered && rendered.length < 4000) rawOutput = rendered;
-            auditLog(req.session.user.id, 'SSTI_TEMPLATE_RENDERED',
-                `template: ${template.substring(0, 200)}`, req);
-        } catch (err) {
-            rendered = null;
-            rawOutput = 'Error: ' + err.message;
-        }
+    let themeObj = null;
+    if (themeQuery) {
+        try { themeObj = JSON.parse(themeQuery); } catch (_) { themeObj = null; }
     }
 
+    const processed = processStorefrontInput(themeObj || template);
+    if (!processed.ok) {
+        previewError = processed.error;
+        rawOutput = previewError;
+    } else if (processed.mode === 'theme') {
+        themeStyle = themeToInlineStyle(processed.theme);
+        rendered = `<div class="storefront-preview" style="${themeStyle}">`
+            + `<h2>${req.session.user.username}'s Store</h2>`
+            + `<p class="tagline">Quality products, great prices</p>`
+            + `</div>`;
+        rawOutput = rendered;
+    } else if (processed.tagline) {
+        // Static tagline only — never pass seller text through ejs.render
+        const safe = String(processed.tagline)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        rendered = `<div class="storefront-preview"><p class="tagline">${safe}</p></div>`;
+        rawOutput = rendered;
+    }
 
     db.query(
         'SELECT COUNT(*) AS cnt FROM products WHERE seller_id = ? AND available = TRUE',
@@ -2871,7 +2889,7 @@ app.get('/seller/preview', (req, res) => {
         (err, rows) => {
             const productCount = (!err && rows.length) ? rows[0].cnt : 0;
             const saved   = req.query.saved  === '1';
-            const saveErr = req.query.error  === '1';
+            const saveErr = req.query.error  === '1' || !!previewError;
             const currentTagline = req.session.user.seller_tagline || '';
             res.render('preview', {
                 user: req.session.user,
