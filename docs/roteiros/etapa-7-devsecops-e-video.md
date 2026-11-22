@@ -97,7 +97,7 @@ A versão final da apresentação conta com **14 slides** em formato widescreen 
 **Bloco 2 — Victor (`5:00 – 10:00`)**
 6. **Requisitos (`RS01–RS09`) e decisões (`D01–D09`):** rastreabilidade entre riscos, catálogos CWE / OWASP Top 10 e os três eixos de arquitetura.
 7. **Arquitetura segura proposta (página única horizontal):** diagrama vetorial em largura total ([etapa3_arquitetura_segura_horizontal.svg](../images/etapa3_arquitetura_segura_horizontal.svg)).
-8. **Código seguro — Autenticação, sessão e RBAC:** Práticas 3, 4 e 5 (`RS04`, `RS06`, `RS05`), evidência de lockout OTP (`429`) e bateria `TS05–TS10` (`7/7 PASS`).
+8. **Código seguro — Autenticação, sessão, RBAC e AppSec:** Práticas 3–5 (`RS04`, `RS06`, `RS05`) com `TS05–TS10` (`7/7 PASS`) e AppSec `RS01–RS03` com `TS11–TS16` (`6/6 PASS` em `test-etapa4-victor.js`).
 9. **Código seguro — Pedidos, carteira e testes:** Práticas 1 e 2 (`RS09`, `RS07`), evidência `403` em `/order/24`, incremento atômico (`TS03–TS04`, `3/3 PASS`) e AppSec entregue (`RS01–RS03`, `TS11–TS16`, `6/6 PASS`).
 
 **Bloco 3 — Vinicio (`10:00 – 15:00`)**
