@@ -28,8 +28,12 @@ Para assegurar a governança e a distribuição equilibrada de atividades entre 
    * **Prática 3:** Fortalecimento de Autenticação Multifator (2FA) e Rate Limiting contra Força Bruta em OTP (**RS04 / R01 / D04** — testes **TS05** e **TS06**).
    * **Prática 4:** Controle de Acesso Baseado em Papéis (RBAC) Centralizado em Rotas Administrativas com Negação por Padrão (*Deny-by-Default*) (**RS06 / R19 / D06** — testes **TS07** e **TS08**).
    * **Prática 5 (Hardening Complementar):** Gestão Criptográfica de Chaves de Sessão e Hardening de Cookies HTTP (**RS05 / R02 / D05** — testes **TS09** e **TS10**).
+3. **Eixo AppSec — Segurança de Aplicações (Victor Guimarães Silva):**
+   * **Prática 6:** Eliminação de SSTI/RCE em customização de vitrine (**RS01 / R10 / D01** — testes **TS11** e **TS12**).
+   * **Prática 7:** Parametrização universal de consultas SQL (**RS02 / R07 / D02** — testes **TS13** e **TS14**).
+   * **Prática 8:** Upload seguro com magic bytes e `path.basename` (**RS03 / R06 / D03** — testes **TS15** e **TS16**).
 
-> **Nota de Escopo:** Embora o enunciado exija no mínimo duas práticas de código seguro, o grupo implementou e documentou **cinco práticas** completas entre os eixos de Governança/Finanças e DevSecOps/Autenticação. As práticas do eixo AppSec (**RS01–RS03**: SSTI em vitrines, SQL Injection no catálogo/cadastro e Upload malicioso) permanecem priorizadas no backlog de remediação da aplicação, conforme também corroborado pelos achados da Etapa 5.
+> **Nota de Escopo:** Embora o enunciado exija no mínimo duas práticas de código seguro, o grupo implementou e documentou **oito práticas** completas nos três eixos (Governança/Finanças, DevSecOps/Autenticação e AppSec). As práticas **RS01–RS03** foram implementadas, testadas (`tests/test-etapa4-victor.js`, **6/6 PASS**) e documentadas nesta etapa.
 
 Cada prática é documentada rigorosamente com base no padrão da disciplina:
 * Risco e requisito relacionados;
@@ -640,12 +644,121 @@ Resumo dos Testes: 7/7 aprovados com sucesso (100%)
 
 ---
 
+## Eixo 3 — AppSec, Segurança de Aplicações (Victor Guimarães Silva)
+
+### Prática 6: Eliminação de SSTI/RCE em Customização de Vitrine
+
+**Rastreabilidade:**
+* **Risco de Origem:** **R10** — RCE via SSTI em vitrines de vendedor.
+* **Requisito de Segurança:** **RS01** — O sistema não deverá compilar nem renderizar templates EJS fornecidos por vendedores; a customização fica restrita a parâmetros de estilo validados por allowlist.
+* **Vulnerabilidade Catalogada:** **CWE-1336** / **CWE-94**; OWASP Top 10 **A03:2021 Injection**.
+* **Decisão Arquitetural:** **D01**.
+* **Referência OWASP:** *OWASP ASVS V5 (Validation)* e orientação contra renderização dinâmica de templates não confiáveis.
+
+#### Testes de Segurança (Definidos Antes da Implementação)
+
+| Teste | Entrada ou Ação | Resultado Esperado |
+| :--- | :--- | :--- |
+| **TS11 — Tema válido** | Objeto de tema com cores/tipografia/layout permitidos. | Entrada aceita; preview usa apenas variáveis de estilo controladas pela aplicação. |
+| **TS12 — Payload EJS** | String contendo delimitadores EJS (`<%` / `%>`). | Entrada rejeitada; nenhum `ejs.render` sobre conteúdo do vendedor. |
+
+#### Implementação Segura
+
+* Módulo: [`src/security/storefrontTheme.js`](../src/security/storefrontTheme.js) — `processStorefrontInput` / `validateTheme` / `themeToInlineStyle`.
+* Rotas: `GET/POST /seller/preview` em [`src/app.js`](../src/app.js).
+* Comportamento: proibido `ejs.render` de input do lojista; tema JSON allowlist ou tagline estática com escape HTML.
+
+#### Resultado dos Testes
+
+**Data do reteste:** 2026-11-22
+
+| Teste | Resultado obtido |
+| :--- | :--- |
+| TS11 | **PASSOU** |
+| TS12 | **PASSOU** |
+
+Evidência automatizada: `node tests/test-etapa4-victor.js` → **6/6 PASS** ([`evidencias/etapa-4/05-test-etapa4-victor.txt`](../evidencias/etapa-4/05-test-etapa4-victor.txt)).
+
+---
+
+### Prática 7: Parametrização de Consultas SQL (Prepared Statements)
+
+**Rastreabilidade:**
+* **Risco de Origem:** **R07** — SQL Injection no catálogo e autenticação.
+* **Requisito de Segurança:** **RS02** — Toda consulta SQL com entrada do usuário deverá usar prepared statements do `mysql2` com placeholders `?`.
+* **Vulnerabilidade Catalogada:** **CWE-89**; OWASP Top 10 **A03:2021 Injection**.
+* **Decisão Arquitetural:** **D02**.
+* **Referência OWASP:** *OWASP Cheat Sheet Series — Query Parameterization*.
+
+#### Testes de Segurança (Definidos Antes da Implementação)
+
+| Teste | Entrada ou Ação | Resultado Esperado |
+| :--- | :--- | :--- |
+| **TS13 — Busca/login seguros** | Termo comum (`laptop`) e consulta de login com username. | SQL com `?` e parâmetros separados; username/email não interpolados. |
+| **TS14 — Payload com aspas** | Fragmento `'; DROP TABLE...` na busca / username malicioso no admin login. | Texto permanece só nos params; a string SQL não incorpora o payload. |
+
+#### Implementação Segura
+
+* Módulo: [`src/security/searchQuery.js`](../src/security/searchQuery.js) — `buildSearchQuery`.
+* Rotas corrigidas em [`src/app.js`](../src/app.js):
+  * `GET /search` — `LIKE ?` com escape de curingas;
+  * `POST /login` — `WHERE (username=? OR email=?)`;
+  * `POST /admin/login` — `WHERE username=? AND role='admin'`;
+  * `GET /admin/security` — busca de auditoria com `LIKE ?`.
+* **Nota sobre ZAP /register:** o `INSERT` de `POST /register` já utilizava placeholders `?`; o alerta alto do ZAP em `/register` foi tratado como falso positivo / ruído de scanner perante o código atual.
+
+#### Resultado dos Testes
+
+**Data do reteste:** 2026-11-22
+
+| Teste | Resultado obtido |
+| :--- | :--- |
+| TS13 | **PASSOU** |
+| TS14 | **PASSOU** |
+
+---
+
+### Prática 8: Upload Seguro com Magic Bytes e Basename
+
+**Rastreabilidade:**
+* **Risco de Origem:** **R06** — Upload malicioso / Web Shell.
+* **Requisito de Segurança:** **RS03** — Validar tipo real por magic bytes, sanitizar com `path.basename` e rejeitar extensões perigosas (incl. SVG).
+* **Vulnerabilidade Catalogada:** **CWE-434** / **CWE-22**; OWASP Top 10 **A04:2021 Insecure Design**.
+* **Decisão Arquitetural:** **D03**.
+* **Referência OWASP:** *OWASP ASVS V12* e *File Upload Cheat Sheet*.
+
+#### Testes de Segurança (Definidos Antes da Implementação)
+
+| Teste | Entrada ou Ação | Resultado Esperado |
+| :--- | :--- | :--- |
+| **TS15 — PNG válido** | Buffer com assinatura PNG e nome `product.png`. | Upload aceito; filename sanitizado sem `..` nem separadores de path. |
+| **TS16 — Conteúdo/nome abusivo** | Buffer não-imagem, SVG e nome `../../x.js`. | Conteúdo rejeitado; path traversal colapsado via basename; SVG fora do allowlist. |
+
+#### Implementação Segura
+
+* Módulo: [`src/security/uploadGuard.js`](../src/security/uploadGuard.js) — `sanitizeFilename`, `isAllowedImageBuffer`, `assertSafeUpload`.
+* Produto: multer com allowlist `.jpg/.jpeg/.png/.gif/.webp` + middleware `validateUploadedImage` em `/add-product` e `/edit-product/:id`.
+* Avatar: remoção de SVG do allowlist; validação por magic bytes e renomeação segura após upload.
+
+#### Resultado dos Testes
+
+**Data do reteste:** 2026-11-22
+
+| Teste | Resultado obtido |
+| :--- | :--- |
+| TS15 | **PASSOU** |
+| TS16 | **PASSOU** |
+
+Suite AppSec: [`tests/test-etapa4-victor.js`](../tests/test-etapa4-victor.js) (**TS11–TS16**, **6/6 PASS**). Complemento Jest: `npm test` → 7/7 ([`evidencias/etapa-4/06-jest-appsec-suite-verde.txt`](../evidencias/etapa-4/06-jest-appsec-suite-verde.txt)).
+
+---
+
 ## Considerações Finais da Etapa 4
 
 As implementações demonstradas nesta etapa comprovam a passagem direta dos conceitos abstratos da modelagem de ameaças e decisões arquiteturais para a camada de código:
 
-1. **Defesa em Múltiplas Camadas (Defense in Depth):** As práticas cobriram desde a geração criptográfica na camada de dados e transporte (CSPRNG e Sessões) até o bloqueio de condições de corrida em operações financeiras da carteira digital (atualização atômica do saldo), controle de acesso rigoroso (IDOR e RBAC centralizado) e resiliência contra ataques automatizados (Anti-Brute-Force/Lockout).
+1. **Defesa em Múltiplas Camadas (Defense in Depth):** As práticas cobriram geração criptográfica (CSPRNG e sessões), concorrência financeira (carteira atômica), controle de acesso (IDOR e RBAC), anti-brute-force (OTP lockout) e o eixo AppSec (SSTI, SQL Injection e upload malicioso).
 
 2. **Semântica e Rastreabilidade de Erros:** O sistema abandonou falhas silenciosas ou redirecionamentos ambíguos, adotando códigos de status HTTP corretos (**403 Forbidden** para acessos negados e **429 Too Many Requests** para excesso de requisições), alimentando simultaneamente a trilha de auditoria para fins periciais.
 
-3. **Encaminhamento para a Etapa 5:** O código e as práticas implementadas servirão como alvos diretos para a **Etapa 5 (Verificação de Vulnerabilidades)**, onde ferramentas automatizadas de análise de segurança (SAST/DAST) serão executadas para atestar a neutralização das falhas catalogadas.
+3. **Encaminhamento para a Etapa 5:** O código e as práticas implementadas (incluindo **RS01–RS03**) servem como alvos diretos para a **Etapa 5 (Verificação de Vulnerabilidades)**; achados históricos do ZAP sobre SQLi devem ser relidos à luz das remediações AppSec desta etapa.
