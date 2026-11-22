@@ -15,6 +15,7 @@ const https = require('https');
 const app = express();
 const { processStorefrontInput, themeToInlineStyle } = require('./security/storefrontTheme');
 const { buildSearchQuery } = require('./security/searchQuery');
+const { sanitizeFilename, isAllowedImageBuffer } = require('./security/uploadGuard');
 
 const db = mysql.createPool({
     host: process.env.DB_HOST || 'localhost',
@@ -57,9 +58,49 @@ app.use(session({
 
 const storage = multer.diskStorage({
     destination: (req, file, cb) => cb(null, 'public/uploads/'),
-    filename:    (req, file, cb) => cb(null, Date.now() + '-' + file.originalname)
+    filename: (req, file, cb) => {
+        // Basename-only name; final extension may be corrected after magic-byte check
+        cb(null, sanitizeFilename(file.originalname));
+    }
 });
-const upload = multer({ storage });
+const upload = multer({
+    storage,
+    limits: { fileSize: 5 * 1024 * 1024 },
+    fileFilter: (req, file, cb) => {
+        const ext = path.extname(file.originalname || '').toLowerCase();
+        const allowed = ['.jpg', '.jpeg', '.png', '.gif', '.webp'];
+        if (!allowed.includes(ext)) {
+            return cb(new Error('Only image files are allowed (jpg, png, gif, webp)'));
+        }
+        cb(null, true);
+    }
+});
+
+function validateUploadedImage(req, res, next) {
+    if (!req.file) return next();
+    const fs = require('fs');
+    let buf;
+    try {
+        buf = fs.readFileSync(req.file.path);
+    } catch (err) {
+        return res.status(400).send('Upload read failed');
+    }
+    if (!isAllowedImageBuffer(buf)) {
+        try { fs.unlinkSync(req.file.path); } catch (_) { /* ignore */ }
+        return res.status(400).send('Only real image files are allowed (jpeg, png, gif, webp)');
+    }
+    // Rename to magic-byte extension if needed
+    const safeName = sanitizeFilename(req.file.originalname, buf);
+    const dest = path.join(path.dirname(req.file.path), safeName);
+    if (dest !== req.file.path) {
+        try {
+            fs.renameSync(req.file.path, dest);
+            req.file.filename = safeName;
+            req.file.path = dest;
+        } catch (_) { /* keep original path if rename fails */ }
+    }
+    next();
+}
 
 const ALLOWED_AVATAR_MIMES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'];
 const ALLOWED_AVATAR_EXTS  = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
@@ -1753,7 +1794,7 @@ app.get('/add-product', (req, res) => {
     res.render('add-product', { error: null, user: req.session.user });
 });
 
-app.post('/add-product', addProductLimiter, upload.single('imageFile'), (req, res) => {
+app.post('/add-product', addProductLimiter, upload.single('imageFile'), validateUploadedImage, (req, res) => {
     if (!req.session.user || !req.session.user.isSeller) return res.redirect('/');
     const { name, description, price, category, image, available } = req.body;
     const sellerId = req.session.user.id;
@@ -1791,7 +1832,7 @@ app.get('/edit-product/:id', (req, res) => {
     });
 });
 
-app.post('/edit-product/:id', upload.single('imageFile'), (req, res) => {
+app.post('/edit-product/:id', upload.single('imageFile'), validateUploadedImage, (req, res) => {
     if (!req.session.user || !req.session.user.isSeller) return res.redirect('/');
     const productId = req.params.id;
     const { name, description, price, category, image, available } = req.body;
