@@ -850,6 +850,19 @@
           <code class="inline">TS05-A/B</code> (entropia CSPRNG e TTL 5 min) · <code class="inline">TS06</code> (lockout HTTP 429) · <code class="inline">TS07/08</code> (RBAC 200 vs. 403) · <code class="inline">TS09/10</code> (256-bit e flags). <em>Nota: testes unitários isolados da lógica sem MySQL ativo.</em>
         </div>
       </div>
+
+      <div class="card" style="padding:10px 14px;">
+        <div class="card-title" style="margin-bottom:6px;">AppSec · Victor · RS01–RS03 <span class="badge badge-blue">TS11–TS16</span></div>
+        <ul class="clean" style="font-size:12px;">
+          <li><strong>RS01:</strong> banir <code class="inline">ejs.render</code> em <code class="inline">/seller/preview</code> (tema allowlist).</li>
+          <li><strong>RS02:</strong> prepared statements em <code class="inline">/search</code>, <code class="inline">/login</code> e <code class="inline">/admin/login</code>.</li>
+          <li><strong>RS03:</strong> magic bytes + <code class="inline">path.basename</code> (produto e avatar sem SVG).</li>
+        </ul>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+          <span style="font-size:12px; font-weight:600;"><code class="inline">tests/test-etapa4-victor.js</code></span>
+          <span class="badge badge-green">6 / 6 PASS</span>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -892,7 +905,7 @@
           <span class="badge badge-green">3 / 3 PASS (0 FAIL)</span>
         </div>
         <div style="font-size:11.8px; color:#334155; line-height:1.4;">
-          Barreira assíncrona reproduz <em>Lost Update</em> de ₦500 antes da correção e ₦0 perdido após incremento atômico. <strong>Backlog AppSec:</strong> <code class="inline">RS01–RS03</code> seguem priorizados para remediação.
+          Barreira assíncrona reproduz <em>Lost Update</em> de ₦500 antes da correção e ₦0 perdido após incremento atômico. <strong>AppSec entregue:</strong> <code class="inline">RS01–RS03</code> com suíte <code class="inline">TS11–TS16</code> (<code class="inline">test-etapa4-victor.js</code>, 6/6 PASS).
         </div>
       </div>
     </div>
@@ -960,7 +973,7 @@
         <div class="card--muted" style="padding:10px 12px; border-left:4px solid var(--amber);">
           <div style="font-size:12.5px; font-weight:600; color:#78350F; margin-bottom:3px;">Triagem do restante do relatório e limitações</div>
           <div style="font-size:11.6px; color:#334155; line-height:1.38;">
-            <strong>Alerta Alto — SQLi (<code class="inline">POST /register</code>, CWE-89):</strong> confirma empiricamente <code class="inline">R07 / RS02</code> (backlog AppSec). Demais alertas incluem Anti-CSRF (<code class="inline">T17</code>), SRI e <code class="inline">X-Powered-By</code>; ruídos como <em>Unix Timestamp</em> e CSP em <code class="inline">404 /sitemap.xml</code> mostram a necessidade de revisão humana.
+            <strong>Alerta Alto — SQLi (<code class="inline">POST /register</code>, CWE-89):</strong> correlacionava <code class="inline">R07 / RS02</code>; o <code class="inline">INSERT</code> já usava <code class="inline">?</code> e login/busca foram parametrizados na Etapa 4 (falso positivo / ruído). Demais alertas incluem Anti-CSRF (<code class="inline">T17</code>), SRI e <code class="inline">X-Powered-By</code>; ruídos como <em>Unix Timestamp</em> e CSP em <code class="inline">404 /sitemap.xml</code> mostram a necessidade de revisão humana.
           </div>
         </div>
       </div>
@@ -1141,7 +1154,7 @@
         <div class="mono" style="font-size:11.5px; color:#7DD3FC; font-weight:600;">02 · EVIDÊNCIA E TRIAGEM</div>
         <h3 style="font-size:16.5px; font-weight:600; color:#FFFFFF; margin:8px 0;">Controles exigem validação</h3>
         <p style="font-size:13.5px; color:#CBD5E1; line-height:1.48;">
-          Testes definidos antes do código e a análise crítica do OWASP ZAP comprovaram as correções aplicadas e expuseram limitações reais (91% de 4xx sem 2FA e backlog <code style="background:rgba(255,255,255,0.1); border:none; color:#F8FAFC; padding:1px 5px; border-radius:4px;">RS01–03</code>).
+          Testes definidos antes do código e a análise crítica do OWASP ZAP comprovaram as correções aplicadas e expuseram limitações reais (91% de 4xx sem 2FA); o eixo AppSec <code style="background:rgba(255,255,255,0.1); border:none; color:#F8FAFC; padding:1px 5px; border-radius:4px;">RS01–03</code> foi remediado e validado com <code style="background:rgba(255,255,255,0.1); border:none; color:#F8FAFC; padding:1px 5px; border-radius:4px;">TS11–16</code>.
         </p>
       </div>
 
@@ -1164,7 +1177,7 @@
     <div style="display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--border-dark); padding-top:16px;">
       <div>
         <div style="font-size:24px; font-weight:600; color:#FFFFFF;">Obrigado · Perguntas e discussão</div>
-        <div style="font-size:13.5px; color:#94A3B8; margin-top:3px;">Próximos passos técnicos: remediar backlog AppSec (<code class="mono" style="color:#CBD5E1;">RS01–RS03</code>), automatizar SAST/SCA e executar ZAP autenticado.</div>
+        <div style="font-size:13.5px; color:#94A3B8; margin-top:3px;">Próximos passos técnicos: automatizar SAST/SCA no pipeline, executar ZAP autenticado e ampliar testes de integração com MySQL.</div>
       </div>
       <div class="mono" style="font-size:12.5px; color:#CBD5E1; background:rgba(255,255,255,0.05); border:1px solid var(--border-dark); padding:8px 14px; border-radius:6px;">
         github.com/vinicio-silva/pwnshop-mestrado
