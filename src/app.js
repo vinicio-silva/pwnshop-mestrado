@@ -102,15 +102,13 @@ function validateUploadedImage(req, res, next) {
     next();
 }
 
-const ALLOWED_AVATAR_MIMES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'];
-const ALLOWED_AVATAR_EXTS  = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
+const ALLOWED_AVATAR_MIMES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+const ALLOWED_AVATAR_EXTS  = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
 
 const avatarStorage = multer.diskStorage({
     destination: (req, file, cb) => cb(null, 'public/uploads/'),
     filename: (req, file, cb) => {
-
-        const safe = file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
-        cb(null, 'avatar_' + Date.now() + '_' + safe);
+        cb(null, 'avatar_' + sanitizeFilename(file.originalname));
     }
 });
 
@@ -118,12 +116,9 @@ const avatarUpload = multer({
     storage: avatarStorage,
     limits: { fileSize: 2 * 1024 * 1024 },
     fileFilter: (req, file, cb) => {
-        const ext = file.originalname.split('.').pop().toLowerCase();
-
-
-
+        const ext = path.extname(file.originalname || '').toLowerCase().replace(/^\./, '');
         if (!ALLOWED_AVATAR_MIMES.includes(file.mimetype) || !ALLOWED_AVATAR_EXTS.includes(ext)) {
-            return cb(new Error('Only image files are allowed (jpg, png, gif, webp, svg)'));
+            return cb(new Error('Only image files are allowed (jpg, png, gif, webp)'));
         }
         cb(null, true);
     }
@@ -1060,23 +1055,29 @@ app.post('/profile/upload-avatar', avatarLimiter, (req, res) => {
         if (uploadErr) return res.json({ ok: false, error: uploadErr.message });
         if (!req.file)  return res.json({ ok: false, error: 'No file received' });
 
-        const fs      = require('fs');
-        const ext     = req.file.originalname.split('.').pop().toLowerCase();
-        const fileUrl = '/uploads/' + req.file.filename;
-
-
-
-
-
-        if (ext === 'svg') {
-            try {
-                let svg = fs.readFileSync(req.file.path, 'utf8');
-                svg = svg.replace(/<script[\s\S]*?<\/script>/gi, '');
-                svg = svg.replace(/javascript:/gi, '');
-                fs.writeFileSync(req.file.path, svg);
-            } catch (_) {  }
+        const fs = require('fs');
+        let buf;
+        try {
+            buf = fs.readFileSync(req.file.path);
+        } catch (_) {
+            return res.json({ ok: false, error: 'Upload read failed' });
+        }
+        if (!isAllowedImageBuffer(buf)) {
+            try { fs.unlinkSync(req.file.path); } catch (_) { /* ignore */ }
+            return res.json({ ok: false, error: 'Only real image files are allowed (jpeg, png, gif, webp)' });
         }
 
+        const safeName = 'avatar_' + sanitizeFilename(req.file.originalname, buf);
+        const dest = path.join(path.dirname(req.file.path), safeName);
+        if (dest !== req.file.path) {
+            try {
+                fs.renameSync(req.file.path, dest);
+                req.file.filename = safeName;
+                req.file.path = dest;
+            } catch (_) { /* keep original path if rename fails */ }
+        }
+
+        const fileUrl = '/uploads/' + req.file.filename;
 
         db.query(
             "ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url VARCHAR(500) DEFAULT NULL",
