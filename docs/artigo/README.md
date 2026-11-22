@@ -38,7 +38,7 @@ Esta pasta reúne os arquivos-fonte em LaTeX do artigo final da disciplina **PGC
 - [x] **Seção 3:** Modelagem de Ameaças (`STRIDE-per-Element`, `T01–T20`) e Casos de Abuso (`CA01–CA10`).
 - [x] **Seção 4:** Análise, Priorização e Tratamento de Riscos (`NIST CSF 2.0`, matriz 4×4 e estratégia híbrida).
 - [x] **Seção 5:** Projeto de Arquitetura Segura (`RS01–RS09`, `D01–D09` e diagrama).
-- [x] **Seção 6:** Código Seguro e Testes de Segurança (`TS01–TS10`), com registro das práticas AppSec `RS01–RS03` ainda pendentes.
+- [x] **Seção 6:** Código Seguro e Testes de Segurança (`TS01–TS16`), incluindo práticas AppSec `RS01–RS03` implementadas e testadas.
 - [x] **Seção 7:** Verificação Automatizada de Vulnerabilidades (`OWASP ZAP`, achados `A01–A03`, triagem e limitações).
 - [x] **Seção 8:** Monitoramento, Detecção de Intrusões (`RD01–RD03`) e Pipeline DevSecOps.
 - [x] **Seções 9 e 10:** Discussão, Limitações, Lições Aprendidas e Conclusão.
