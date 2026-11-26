@@ -122,7 +122,7 @@ A segurança de aplicações web depende de decisões tomadas ao longo de todo o
 
 Este trabalho analisa o PwnShop, um marketplace multivendedor desenvolvido para treinamento em segurança. A aplicação reúne fluxos comuns de comércio eletrônico, como autenticação, catálogo de produtos, pedidos, carteira digital e emissão de faturas, além de funcionalidades administrativas e integração com um assistente de inteligência artificial. A presença de vulnerabilidades previamente catalogadas e de diferentes perfis de usuário torna o sistema um estudo de caso para examinar como ameaças podem ser relacionadas a riscos, requisitos e controles de segurança.
 
-O objetivo do trabalho é aplicar práticas de engenharia de software seguro ao PwnShop, articulando modelagem de ameaças com a abordagem \ac{stride}, especificação de casos de abuso, análise e priorização de riscos, projeto de arquitetura segura, implementação e verificação de práticas de código seguro, análise dinâmica com o \ac{zap}, mantido pela \ac{owasp}, e definição de regras de detecção. Como resultados, o grupo documentou ameaças, riscos, requisitos e decisões arquiteturais, implementou oito práticas de código seguro nos três eixos com testes, analisou achados da verificação dinâmica e propôs regras de detecção e um pipeline de \ac{devsecops}. O pipeline é uma proposta de processo e não uma automação implantada no repositório.
+O objetivo do trabalho é aplicar práticas de engenharia de software seguro ao PwnShop, articulando modelagem de ameaças com a abordagem \ac{stride}, especificação de casos de abuso, análise e priorização de riscos, projeto de arquitetura segura, implementação e verificação de práticas de código seguro, análise dinâmica com a \ac{zap}, mantida pelo \ac{owasp}, e definição de regras de detecção. Como resultados, o grupo documentou ameaças, riscos, requisitos e decisões arquiteturais, implementou oito práticas de código seguro nos três eixos com testes, analisou achados da verificação dinâmica e propôs regras de detecção e um pipeline de \ac{devsecops}. O pipeline é uma proposta de processo e não uma automação implantada no repositório.
 
 O restante do artigo está organizado da seguinte forma: a Seção~\ref{sec:sistema-metodologia} apresenta o sistema e a metodologia; as Seções~\ref{sec:etapa1} e~\ref{sec:etapa2} descrevem a modelagem de ameaças, os casos de abuso e a análise de riscos; a Seção~\ref{sec:etapa3} apresenta a arquitetura segura; e as Seções~\ref{sec:etapa4} a~\ref{sec:etapas6-7} discutem as práticas de código seguro, a verificação automatizada, as regras de detecção e o pipeline proposto. Por fim, as Seções~\ref{sec:discussao} e~\ref{sec:conclusao} apresentam a discussão, as limitações, as lições aprendidas e as conclusões.
 
@@ -151,7 +151,7 @@ A metodologia foi organizada em sete etapas encadeadas: modelagem de ameaças e 
 
 \subsection{Análise STRIDE-per-Element}
 \label{sec:stride}
-Os Diagramas de Fluxo de Dados de contexto (nível 0) e de decomposição (nível 1) foram analisados por elemento, considerando entidades externas, processos, fluxos de dados e armazenamentos. Para cada elemento, aplicou-se a abordagem \textit{STRIDE-per-Element}~\citep{shostack2014}, identificando 20 ameaças (\texttt{T01} a \texttt{T20}) nas seis categorias do modelo. Entre os vetores considerados estão a injeção na \ac{sql}, a injeção em templates do lado do servidor (\ac{ssti}), que pode levar à \ac{rce}, scripts entre sites (\ac{xss}) em \ac{svg}, referência direta insegura a objeto (\ac{idor}), falsificação de requisição do lado do servidor (\ac{ssrf}), ataques a modelos de linguagem de grande porte (\ac{llm}), força bruta contra senha de uso único (\ac{otp}) e falsificação de requisição entre sites (\ac{csrf}). A Tabela~\ref{tab:stride} resume a distribuição das ameaças.
+Os Diagramas de Fluxo de Dados de contexto (nível 0) e de decomposição (nível 1) foram analisados por elemento, considerando entidades externas, processos, fluxos de dados e armazenamentos. Para cada elemento, aplicou-se a abordagem \textit{STRIDE-per-Element}~\citep{shostack2014}, identificando 20 ameaças (\texttt{T01} a \texttt{T20}) nas seis categorias do modelo. Entre os vetores considerados estão a injeção na \ac{sql}, a \ac{ssti}, que pode levar à \ac{rce}, a \ac{xss} em \ac{svg}, a \ac{idor}, a \ac{ssrf}, ataques a \ac{llm}, força bruta contra \ac{otp} e \ac{csrf}. A Tabela~\ref{tab:stride} resume a distribuição das ameaças.
 
 \begin{table}[!htbp]
 \caption{Distribuição das ameaças STRIDE identificadas no PwnShop (\texttt{T01--T20}).}
@@ -193,7 +193,7 @@ A probabilidade foi estimada pela facilidade de exploração e pelas condições
 \centering
 \begin{tblr}{
   width=\columnwidth,
-  colspec={X[0.25,c] X[1.45,l] X[1.45,l]},
+  colspec={Q[c] X[1,l] X[1,l]},
   cells={font=\footnotesize},
   colsep=3pt,
   hlines,
@@ -212,7 +212,7 @@ Cada risco recebeu pontuação \texttt{P} $\times$ \texttt{I}, de 1 a 16: baixo 
 
 \subsection{Plano de Tratamento e Alinhamento ao Framework de Cibersegurança}
 \label{sec:nist}
-O plano de tratamento adotou uma estratégia híbrida alinhada ao \ac{nistcsf} 2.0~\citep{nist2024csf}: reduzir 19 riscos com controles internos, evitar a integração operacional com o VulnBank e compartilhar o processamento de recargas com um provedor de pagamentos certificado no \ac{pcidss} nível 1, que comunicaria aprovações por webhooks autenticados com \ac{hmac}. Para o assistente Groq, foram previstos guardrails de entrada e saída e limites de uso. O framework organiza essas ações em seis funções: Govern e Identify orientam a governança e o conhecimento dos ativos e riscos; Protect, Detect, Respond e Recover abrangem proteção, monitoramento, resposta a incidentes e recuperação.
+O plano de tratamento adotou uma estratégia híbrida alinhada à \ac{nistcsf} 2.0~\citep{nist2024csf}: reduzir 19 riscos com controles internos, evitar a integração operacional com o VulnBank e compartilhar o processamento de recargas com um provedor de pagamentos certificado no \ac{pcidss} nível 1, que comunicaria aprovações por webhooks autenticados com \ac{hmac}. Para o assistente Groq, foram previstos guardrails de entrada e saída e limites de uso. O framework organiza essas ações em seis funções: Govern e Identify orientam a governança e o conhecimento dos ativos e riscos; Protect, Detect, Respond e Recover abrangem proteção, monitoramento, resposta a incidentes e recuperação.
 
 A implementação dos controles foi planejada em quatro ondas: (1) RCE, injeção SQL e uploads; (2) autenticação, sessões, \ac{rbac} e carteira; (3) privacidade, APIs externas e segurança de IA; e (4) hardening, resiliência a \ac{dos} e auditoria. Para os nove riscos prioritários da Tabela~\ref{tab:riscos-criticos}, a Etapa 2 projetou risco residual baixo para oito e médio para R06, condicionado à implementação dos controles. Essas estimativas são projeções de planejamento, não resultados de segurança validados; sua confirmação depende de testes nas etapas seguintes.
 
@@ -248,7 +248,7 @@ R11 & T11, T12 / CA05 & IDOR em pedidos e faturas (\ac{pii}) & 12 & Reduzir & Go
 
 \subsection{Requisitos de Segurança e Mapeamento de Vulnerabilidades}
 \label{sec:requisitos}
-Os riscos selecionados na Etapa 2 foram desdobrados em nove requisitos verificáveis (\texttt{RS01} a \texttt{RS09}). A Tabela~\ref{tab:requisitos} relaciona cada requisito ao risco de origem, às categorias da \ac{cwe} e do OWASP Top 10, às seções pertinentes do \ac{asvs} v4.0.3 quando especificadas, ao controle arquitetural e à decisão correspondente~\citep{mitre_cwe,owasp2021top10,owasp_asvs}. Os controles incluem a validação de templates \ac{ejs}, dados no formato \ac{json}, códigos OTP gerados por um \ac{csprng} com \ac{ttl} definido e atualização de carteira com propriedades \ac{acid}.
+Os riscos selecionados na Etapa 2 foram desdobrados em nove requisitos verificáveis (\texttt{RS01} a \texttt{RS09}). A Tabela~\ref{tab:requisitos} relaciona cada requisito ao risco de origem, às categorias da \ac{cwe} e do OWASP Top 10, às seções pertinentes do \ac{asvs} v4.0.3 quando especificadas, ao controle arquitetural e à decisão correspondente~\citep{mitre_cwe,owasp2021top10,owasp_asvs}. Os controles incluem a validação de \ac{ejs}, dados no formato \ac{json}, códigos OTP gerados por um \ac{csprng} com \ac{ttl} definido e atualização de carteira com \ac{acid}.
 
 \begin{table*}[t]
 \caption{Mapeamento entre riscos prioritários, requisitos (\texttt{RS01--RS09}), catálogos e decisões (\texttt{D01--D09}).}
@@ -344,7 +344,7 @@ Na Prática 8 (\texttt{RS03}), o módulo \texttt{src/\allowbreak security/\allow
 \label{sec:zap-achados}
 O \ac{dast} foi conduzido em uma única sessão com o OWASP ZAP 2.17.0~\citep{owasp_zap}, em ambiente local controlado e sem autenticação, sobre \texttt{http://localhost:3000}. A combinação de Spider, análise ativa e análise passiva mapeou 59 endpoints e identificou 11 tipos de alerta: um alto, quatro médios, três baixos e três informativos (Figura~\ref{fig:zap}).
 
-Foram selecionados três achados de configuração do protocolo HTTP para análise: ausência da \ac{csp} (A01), de proteção contra clickjacking (A02) e do cabeçalho \texttt{X-Content-Type-Options} (A03), relacionado à interpretação de tipos de mídia (\ac{mime}). A Tabela~\ref{tab:zap} relaciona cada achado a seus possíveis impactos, às categorias OWASP e CWE pertinentes, aos riscos ou ameaças do projeto e às correções propostas. A identificação de um alerta orienta a triagem, mas, isoladamente, não comprova a exploração da falha.
+Foram selecionados três achados de configuração do protocolo HTTP para análise: ausência da \ac{csp} (A01), de proteção contra clickjacking (A02) e do cabeçalho \texttt{X-Content-Type-Options} (A03), relacionado à interpretação do \ac{mime}. A Tabela~\ref{tab:zap} relaciona cada achado a seus possíveis impactos, às categorias OWASP e CWE pertinentes, aos riscos ou ameaças do projeto e às correções propostas. A identificação de um alerta orienta a triagem, mas, isoladamente, não comprova a exploração da falha.
 
 \begin{figure}[!htbp]
 \centering
