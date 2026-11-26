@@ -12,9 +12,10 @@ Esta pasta reúne os arquivos-fonte em LaTeX do artigo final da disciplina **PGC
 * `sbcreviews-2025.cls`, `aas_macros.sty`, `sectsty.sty`, `apalike-sol.bst` — Arquivos da classe e estilo bibliográfico da SBC.
 * `figuras/` — Figuras em alta resolução prontas para importação no LaTeX:
   * [`fig-arquitetura-segura.png`](figuras/fig-arquitetura-segura.png) (`2336×1060`)
-  * [`fig-pipeline-devsecops.png`](figuras/fig-pipeline-devsecops.png) (`2336×1060`)
+  * [`fig-pipeline-devsecops.png`](figuras/fig-pipeline-devsecops.png) (`2336×1060`, atualizado com `TS01–TS16`)
   * [`fig-evidencia-403.png`](figuras/fig-evidencia-403.png)
   * [`fig-evidencia-otp-lockout.png`](figuras/fig-evidencia-otp-lockout.png)
+  * [`fig-evidencia-appsec-testes.png`](figuras/fig-evidencia-appsec-testes.png) (`1280×860`, suíte `TS11–TS16` e Jest defensivo)
   * [`fig-evidencia-zap-alertas.png`](figuras/fig-evidencia-zap-alertas.png)
 
 ---
