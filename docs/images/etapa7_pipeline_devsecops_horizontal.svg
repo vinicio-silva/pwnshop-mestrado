@@ -42,7 +42,7 @@
   <rect x="642" y="48" width="176" height="72" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
   <text x="654" y="70" class="t-sans" font-size="13" font-weight="600" fill="#0F172A">4. Testes Automatizados</text>
   <text x="654" y="89" class="t-sans" font-size="11" fill="#334155">Casos válidos e abusivos</text>
-  <text x="654" y="104" class="t-sans" font-size="11" fill="#334155">antes do código (TS01–TS10)</text>
+  <text x="654" y="104" class="t-sans" font-size="11" fill="#334155">antes do código (TS01–TS16)</text>
 
   <!-- Gate 1 -->
   <polygon points="852,84 942,40 1032,84 942,128" fill="#FFFBEB" stroke="#B45309" stroke-width="1.75"/>

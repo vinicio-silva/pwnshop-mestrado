@@ -71,13 +71,13 @@ Um alerta isolado não comprova fraude. A suspensão de movimentações financei
 
 ## 4. Roteiro da apresentação final e do vídeo
 
-A apresentação foi estruturada em **14 slides** cobrindo integralmente os nove tópicos exigidos pela Seção 32 do enunciado, dividida em **3 blocos de 5 minutos** com densidade equivalente entre os integrantes (**15 minutos no total**, dentro da janela recomendada de 10 a 15 minutos):
+A apresentação foi estruturada em **15 slides** cobrindo integralmente os nove tópicos exigidos pela Seção 32 do enunciado, dividida em **3 blocos de 5 minutos (5 slides por bloco)** com densidade equivalente entre os integrantes (**15 minutos no total**, dentro da janela recomendada de 10 a 15 minutos):
 
 | Bloco / Tempo Total | Apresentador | Slides | Tópicos do Enunciado e Conteúdo Sugerido | Alocação Interna |
 | :--- | :---: | :---: | :--- | :--- |
 | **Bloco 1 (0:00 – 5:00)**<br>**5 min** | **Alessandro** | **1 a 5** | • **Slide 1 — Abertura:** contexto da disciplina (`PGC308F`), objetivo do trabalho e divisão dos blocos.<br>• **Slide 2 — Sistema escolhido:** PwnShop, perfis, funcionalidades, ativos críticos (`AT01–AT06`) e fronteiras (`TB1–TB3`).<br>• **Slide 3 — Ameaças STRIDE:** metodologia STRIDE-per-Element nos DFDs e panorama das 20 ameaças (`T01–T20`).<br>• **Slide 4 — Casos de abuso:** três cenários de maior impacto (`CA04`, `CA06/CA08`, `CA05/CA10`) e síntese de `CA01–CA10`.<br>• **Slide 5 — Riscos prioritários:** matriz 4×4 (`10` Críticos, `7` Altos, `3` Médios), NIST CSF 2.0 e estratégia híbrida (banimento do VulnBank + PCI-DSS). | Slide 1: `0:30`<br>Slide 2: `1:00`<br>Slide 3: `1:15`<br>Slide 4: `1:00`<br>Slide 5: `1:15` |
-| **Bloco 2 (5:00 – 10:00)**<br>**5 min** | **Victor** | **6 a 9** | • **Slide 6 — Requisitos e decisões:** nove requisitos (`RS01–RS09`), nove decisões (`D01–D09`) e mapeamento CWE / OWASP Top 10.<br>• **Slide 7 — Arquitetura segura (página única):** leitura do diagrama horizontal (`TB1–TB3`), controles por eixo e fluxo para MySQL, volume `noexec`, Groq e gateway PCI-DSS.<br>• **Slide 8 — Código seguro (Auth/Sessão/RBAC + AppSec):** Práticas 3–5 (`RS04`, `RS06`, `RS05`) com `TS05–TS10` (`7/7 PASS`) e AppSec `RS01–RS03` com `TS11–TS16` (`6/6 PASS`).<br>• **Slide 9 — Código seguro (IDOR/Carteira/Testes):** Práticas 1 e 2 (`RS09`, `RS07`), evidência `HTTP 403` em `/order/24`, incremento atômico (`TS03–TS04`, `3/3 PASS`) e AppSec entregue (`RS01–RS03`). | Slide 6: `1:15`<br>Slide 7: `1:15`<br>Slide 8: `1:15`<br>Slide 9: `1:15` |
-| **Bloco 3 (10:00 – 15:00)**<br>**5 min** | **Vinicio** | **10 a 14** | • **Slide 10 — Verificação OWASP ZAP:** resumo da varredura (`59` endpoints, `11` alertas), achados `A01–A03` (CSP, Clickjacking, `nosniff`), triagem do alerta Alto de SQLi (`R07/RS02`) e limitação (`91%` HTTP `4xx` sem 2FA).<br>• **Slide 11 — Regras de detecção:** prevenir vs. detectar, regras `RD01–RD03` com eventos de `audit_log` e fluxo pós-alerta em 5 passos.<br>• **Slide 12 — Pipeline DevSecOps (página única):** percurso pelas 8 etapas horizontais, 4 *Security Gates* e retorno contínuo.<br>• **Slide 13 — Critérios de bloqueio e evidências:** 4 condições de parada, política de exceção e distinção entre evidências produzidas vs. CI proposto.<br>• **Slide 14 — Lições aprendidas e conclusão:** síntese da evolução, limitações conhecidas e encerramento. | Slide 10: `1:15`<br>Slide 11: `1:15`<br>Slide 12: `1:15`<br>Slide 13: `0:45`<br>Slide 14: `0:30` |
+| **Bloco 2 (5:00 – 10:00)**<br>**5 min** | **Victor** | **6 a 10** | • **Slide 6 — Requisitos e decisões:** nove requisitos (`RS01–RS09`), nove decisões (`D01–D09`) e mapeamento CWE / OWASP Top 10.<br>• **Slide 7 — Arquitetura segura (página única):** leitura do diagrama horizontal (`TB1–TB3`), controles por eixo e fluxo para MySQL, volume `noexec`, Groq e gateway PCI-DSS.<br>• **Slide 8 — Código seguro (Auth/Sessão/RBAC):** Práticas 3–5 (`RS04`, `RS06`, `RS05`) com `TS05–TS10` (`7/7 PASS`).<br>• **Slide 9 — Código seguro (IDOR/Carteira):** Práticas 1 e 2 (`RS09`, `RS07`), evidência `HTTP 403` em `/order/24` e incremento atômico (`TS03–TS04`, `3/3 PASS`).<br>• **Slide 10 — Código seguro (AppSec):** Práticas 6–8 (`RS01`, `RS02`, `RS03` em `src/security/` e `src/app.js`) com suíte `TS11–TS16` (`6/6 PASS`) e Jest defensivo (`3 suites · 7/7 PASS`). | Slide 6: `1:00`<br>Slide 7: `1:00`<br>Slide 8: `1:00`<br>Slide 9: `1:00`<br>Slide 10: `1:00` |
+| **Bloco 3 (10:00 – 15:00)**<br>**5 min** | **Vinicio** | **11 a 15** | • **Slide 11 — Verificação OWASP ZAP:** resumo da varredura (`59` endpoints, `11` alertas), achados `A01–A03` (CSP, Clickjacking, `nosniff`), triagem do alerta Alto de SQLi (`R07/RS02`) e limitação (`91%` HTTP `4xx` sem 2FA).<br>• **Slide 12 — Regras de detecção:** prevenir vs. detectar, regras `RD01–RD03` com eventos de `audit_log` e fluxo pós-alerta em 5 passos.<br>• **Slide 13 — Pipeline DevSecOps (página única):** percurso pelas 8 etapas horizontais, 4 *Security Gates* e retorno contínuo.<br>• **Slide 14 — Critérios de bloqueio e evidências:** 4 condições de parada, política de exceção e distinção entre evidências produzidas (8 práticas, `TS01–16` + Jest) vs. CI proposto.<br>• **Slide 15 — Lições aprendidas e conclusão:** síntese da evolução, limitações conhecidas e encerramento. | Slide 11: `1:15`<br>Slide 12: `1:15`<br>Slide 13: `1:15`<br>Slide 14: `0:45`<br>Slide 15: `0:30` |
 
 ## Vídeos apresentação final
 
@@ -85,7 +85,7 @@ Conforme a Seção 32 do enunciado, a apresentação oficial da disciplina é re
 
 ## 5. Organização dos slides
 
-A versão final da apresentação conta com **14 slides** em formato widescreen (`16:9`, `1280×720`), estruturados por blocos equilibrados de apresentação e com slides de página inteira dedicados à leitura dos diagramas horizontais:
+A versão final da apresentação conta com **15 slides** em formato widescreen (`16:9`, `1280×720`), estruturados por blocos equilibrados de apresentação (5 slides por bloco) e com slides de página inteira dedicados à leitura dos diagramas horizontais:
 
 **Bloco 1 — Alessandro (`0:00 – 5:00`)**
 1. **Capa:** identificação da disciplina (`PGC308F / FACOM / UFU`), título, integrantes e visão dos 3 blocos de 5 minutos.
@@ -97,19 +97,20 @@ A versão final da apresentação conta com **14 slides** em formato widescreen 
 **Bloco 2 — Victor (`5:00 – 10:00`)**
 6. **Requisitos (`RS01–RS09`) e decisões (`D01–D09`):** rastreabilidade entre riscos, catálogos CWE / OWASP Top 10 e os três eixos de arquitetura.
 7. **Arquitetura segura proposta (página única horizontal):** diagrama vetorial em largura total ([etapa3_arquitetura_segura_horizontal.svg](../images/etapa3_arquitetura_segura_horizontal.svg)).
-8. **Código seguro — Autenticação, sessão, RBAC e AppSec:** Práticas 3–5 (`RS04`, `RS06`, `RS05`) com `TS05–TS10` (`7/7 PASS`) e AppSec `RS01–RS03` com `TS11–TS16` (`6/6 PASS` em `test-etapa4-victor.js`).
-9. **Código seguro — Pedidos, carteira e testes:** Práticas 1 e 2 (`RS09`, `RS07`), evidência `403` em `/order/24`, incremento atômico (`TS03–TS04`, `3/3 PASS`) e AppSec entregue (`RS01–RS03`, `TS11–TS16`, `6/6 PASS`).
+8. **Código seguro — Autenticação, sessão e RBAC:** Práticas 3–5 (`RS04`, `RS06`, `RS05`) com `TS05–TS10` (`7/7 PASS` em `test-etapa4-vinicio.js`).
+9. **Código seguro — Pedidos, carteira e testes:** Práticas 1 e 2 (`RS09`, `RS07`), evidência `403` em `/order/24` e incremento atômico (`TS03–TS04`, `3/3 PASS` em `test-etapa4-alessandro.js`).
+10. **Código seguro — AppSec (SSTI, SQLi e Upload):** Práticas 6–8 (`RS01`, `RS02`, `RS03` em `src/security/` e `src/app.js`), evidência de execução e suíte `TS11–TS16` (`6/6 PASS` em `test-etapa4-victor.js`) + Jest (`3 suites · 7/7 PASS`).
 
 **Bloco 3 — Vinicio (`10:00 – 15:00`)**
-10. **Verificação automatizada com OWASP ZAP:** achados `A01–A03` e correções, triagem do alerta Alto de SQLi (`POST /register`) e limitações (`91%` `4xx`).
-11. **Monitoramento e detecção de intrusões:** eventos do `audit_log`, regras `RD01–RD03` e procedimento padrão pós-alerta em 5 etapas.
-12. **Pipeline DevSecOps proposto (página única horizontal):** diagrama vetorial em largura total ([etapa7_pipeline_devsecops_horizontal.svg](../images/etapa7_pipeline_devsecops_horizontal.svg)).
-13. **Critérios de bloqueio e evidências do ciclo:** quatro condições de parada dos *Security Gates*, regra de exceção e status produzido vs. proposto.
-14. **Lições aprendidas e encerramento:** síntese prática, ciclo contínuo de engenharia segura e próximos passos técnicos.
+11. **Verificação automatizada com OWASP ZAP:** achados `A01–A03` e correções, triagem do alerta Alto de SQLi (`POST /register`) e limitações (`91%` `4xx`).
+12. **Monitoramento e detecção de intrusões:** eventos do `audit_log`, regras `RD01–RD03` e procedimento padrão pós-alerta em 5 etapas.
+13. **Pipeline DevSecOps proposto (página única horizontal):** diagrama vetorial em largura total ([etapa7_pipeline_devsecops_horizontal.svg](../images/etapa7_pipeline_devsecops_horizontal.svg)).
+14. **Critérios de bloqueio e evidências do ciclo:** quatro condições de parada dos *Security Gates*, regra de exceção e status produzido (8 práticas, `TS01–16` + Jest) vs. proposto.
+15. **Lições aprendidas e encerramento:** síntese prática, ciclo contínuo de engenharia segura e próximos passos técnicos.
 
 ## Arquivos da apresentação
 
-* **[Apresentação Final (PDF — 14 slides)](../apresentacao/Apresentação.pdf)**
+* **[Apresentação Final (PDF — 15 slides)](../apresentacao/Apresentação.pdf)**
 * **[Código-fonte HTML/CSS da apresentação](../apresentacao/slides.html)**
 * **[Backup da versão inicial da apresentação (PDF)](../apresentacao/Apresentação_backup_v1.pdf)**
 
