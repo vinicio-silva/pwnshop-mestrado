@@ -81,7 +81,9 @@ A apresentação foi estruturada em **15 slides** cobrindo integralmente os nove
 
 ## Vídeos apresentação final
 
-Conforme a Seção 32 do enunciado, a apresentação oficial da disciplina é realizada presencialmente com base nos slides finais. Caso o grupo opte por anexar uma gravação complementar de treinamento/documentação, o link será registrado nesta seção.
+Conforme a Seção 32 do enunciado, a apresentação oficial da disciplina é realizada presencialmente com base nos slides finais. Como material complementar de documentação e treinamento, o grupo disponibilizou a apresentação narrada completa (15 slides, 13 min 44 s, legendada em português):
+
+* **Vídeo de documentação da apresentação final (YouTube):** [PwnShop: Da Análise de Ameaças STRIDE ao DevSecOps](https://www.youtube.com/watch?v=5O-8-tFmGWI) *(narração e transcrição produzidas com apoio de IA sobre o roteiro e os slides do grupo; não substitui a apresentação presencial).*
 
 ## 5. Organização dos slides
 

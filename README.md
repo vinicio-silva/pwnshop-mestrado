@@ -28,8 +28,8 @@ Conforme as diretrizes oficiais do trabalho da disciplina (detalhadas em [docs/e
 | **Etapa 5** | Verificação de Vulnerabilidades | Concluída | 📄 **[docs/etapa-5-verificacao-vulnerabilidades.md](docs/etapa-5-verificacao-vulnerabilidades.md)** |
 | **Etapa 6** | Monitoramento e Detecção de Intrusões | Concluída | 📄 **[docs/roteiros/etapa-6-deteccao-de-intrusoes.md](docs/roteiros/etapa-6-deteccao-de-intrusoes.md)** |
 | **Etapa 7** | **DevSecOps e Apresentação Final** | Concluída | 📄 **[docs/roteiros/etapa-7-devsecops-e-video.md](docs/roteiros/etapa-7-devsecops-e-video.md)** |
-| **Slides** | **Apresentação Final da Disciplina (15 slides · 3×5 min)** | Concluída | 📊 **[Apresentação Final (PDF)](docs/apresentacao/Apresentação.pdf)** *(backup v1 na pasta)* |
-| **Artigo** | **Artigo Científico (Template SBC Reviews 2025)** | Concluído | 📝 **[Artigo_PwnShop.tex](docs/artigo/Artigo_PwnShop.tex)** · [Guia Overleaf](docs/artigo/README.md) |
+| **Slides** | **Apresentação Final da Disciplina (15 slides · 3×5 min)** | Concluída | 📊 **[Apresentação Final (PDF)](docs/apresentacao/Apresentação.pdf)** · 🎬 [Vídeo complementar (YouTube)](https://www.youtube.com/watch?v=5O-8-tFmGWI) |
+| **Artigo** | **Artigo Científico (Template SBC Reviews 2025)** | Concluído | 📄 **[Artigo Final (PDF)](docs/artigo/Artigo_PwnShop.pdf)** · 📝 [Fonte LaTeX](docs/artigo/Artigo_PwnShop.tex) · [Guia Overleaf](docs/artigo/README.md) |
 
 ---
 
@@ -61,7 +61,6 @@ O ambiente de execução da aplicação foi totalmente conteinerizado com **Dock
    ```bash
    git clone https://github.com/vinicio-silva/pwnshop-mestrado.git
    cd pwnshop-mestrado
-   git checkout develop
    ```
 
 2. **Configurar as variáveis de ambiente:**
